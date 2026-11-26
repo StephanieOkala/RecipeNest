@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+    (function () {
+        const theme = localStorage.getItem("recipenest-theme") || "light";
+        document.documentElement.setAttribute(
+            "data-theme",
+            theme === "dark" ? "dark" : "light"
+        );
+    })();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log In | RecipeNest</title>
+
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5ed;color:#263b2e;font-family:Georgia,serif}
+header{padding:25px 7%;border-bottom:1px solid #deded3}
+.brand{font-size:25px;font-weight:bold;letter-spacing:-1px;color:#294b35;text-decoration:none}
+main{max-width:460px;margin:75px auto;padding:0 22px}
+.eyebrow{font:11px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#75816e}
+h1{font-size:43px;font-weight:normal;margin:16px 0}
+.intro{font:15px/1.7 Arial,sans-serif;color:#70776d;margin-bottom:35px}
+label{display:block;font:12px Arial,sans-serif;margin:22px 0 8px}
+input{width:100%;padding:14px 2px;border:0;border-bottom:1px solid #c9cbbf;background:transparent;font:15px Arial,sans-serif;outline:none}
+input:focus{border-color:#315b3d}
+button{width:100%;margin-top:32px;padding:16px;background:#315b3d;color:white;border:0;font:13px Arial,sans-serif;cursor:pointer}
+button:hover{background:#243f2d}
+#message{font:13px Arial,sans-serif;margin-top:15px}
+.foot{font:13px Arial,sans-serif;text-align:center;margin-top:25px;color:#6f756d}
+a{color:#315b3d}
+</style>
+<link rel="stylesheet" href="navbar.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header><a class="brand" href="index.html">RecipeNest.</a></header>
+<main>
+<div class="eyebrow">Welcome back</div>
+<h1>Come on in.</h1>
+<p class="intro">Your recipes and favourite food stories are waiting for you.</p>
+<form id="loginForm">
+<label for="email">EMAIL ADDRESS</label>
+<input id="email" type="email" required placeholder="you@example.com">
+<label for="password">PASSWORD</label>
+<input id="password" type="password" required placeholder="Enter your password">
+<button type="submit">LOG IN</button>
+<p id="message"></p>
+</form>
+<div class="foot">New to RecipeNest? <a href="register.html">Create an account</a></div>
+</main>
+<script>
+document.getElementById("loginForm").addEventListener("submit",async function(e){
+    e.preventDefault();
+    const message=document.getElementById("message");
+    message.textContent="Signing you in...";
+    try{
+        const response=await fetch("/api/auth/login",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({
+                email:document.getElementById("email").value,
+                password:document.getElementById("password").value
+            })
+        });
+        const result=await response.json();
+        if(!response.ok)throw new Error(result.message);
+        window.location.href="index.html";
+    }catch(error){message.textContent=error.message;}
+});
+</script>
+<script src="theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecipeNest | My Favourites</title>
+
+    <script>
+        (function () {
+            try {
+                const theme = localStorage.getItem("recipenest-theme") || "light";
+                document.documentElement.setAttribute(
+                    "data-theme",
+                    theme === "dark" ? "dark" : "light"
+                );
+            } catch (error) {
+                document.documentElement.setAttribute("data-theme", "light");
+            }
+        })();
+    </script>
+
+    <link rel="stylesheet" href="navbar.css">
+    <script src="theme.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --page: #fffdf8;
+            --surface: #ffffff;
+            --soft: #f3f5ef;
+            --text: #29291f;
+            --muted: #73766c;
+            --green: #32734b;
+            --border: #eee9df;
+        }
+
+        html[data-theme="dark"] {
+            --page: #171a18;
+            --surface: #252c28;
+            --soft: #202722;
+            --text: #f2f2ed;
+            --muted: #b1b8b0;
+            --green: #91c99e;
+            --border: #39423c;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--page);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 7%;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: var(--page);
+        }
+
+        .logo {
+            font-family: Georgia, serif;
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--green);
+            letter-spacing: -1px;
+            white-space: nowrap;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 22px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text);
+            font-size: 13px;
+        }
+
+        nav a:hover {
+            color: var(--green);
+        }
+
+        .account-area {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .account-area a {
+            color: var(--green);
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .account-area button {
+            background: transparent;
+            color: var(--green);
+            border: 1px solid var(--green);
+            padding: 9px 14px;
+            cursor: pointer;
+        }
+
+        .account-area button:hover {
+            background: var(--green);
+            color: white;
+        }
+
+        .page-intro {
+            padding: 65px 7% 35px;
+            background: var(--soft);
+        }
+
+        .page-intro p {
+            color: var(--green);
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .page-intro h1 {
+            font-family: Georgia, serif;
+            font-size: clamp(36px, 5vw, 52px);
+            font-weight: normal;
+            margin: 12px 0;
+        }
+
+        .page-intro .intro-description {
+            color: var(--muted);
+            font-size: 15px;
+            letter-spacing: normal;
+            text-transform: none;
+            font-weight: normal;
+        }
+
+        .favourites-section {
+            max-width: 1500px;
+            margin: auto;
+            padding: 45px 7% 70px;
+        }
+
+        .favourites-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .favourites-heading h2 {
+            font-family: Georgia, serif;
+            font-size: 27px;
+            font-weight: normal;
+        }
+
+        .favourites-count {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 24px;
+        }
+
+        .recipe-card {
+            position: relative;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .recipe-card:hover {
+            border-color: #a8b9a8;
+        }
+
+        .recipe-image {
+            width: 100%;
+            height: 210px;
+            display: block;
+            object-fit: cover;
+            background: var(--soft);
+        }
+
+        .recipe-info {
+            padding: 18px;
+        }
+
+        .category {
+            color: var(--green);
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .recipe-info h3 {
+            margin: 6px 0;
+            font-size: 20px;
+        }
+
+        .recipe-info p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .time {
+            display: block;
+            margin-top: 12px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .uploader {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 17px;
+            padding-top: 13px;
+            border-top: 1px solid var(--border);
+        }
+
+        .uploader img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .uploader-details {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .uploader-details a {
+            color: var(--green);
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .remove-favourite {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: white;
+            color: #c43d50;
+            border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            padding: 0;
+            font-size: 22px;
+            line-height: 1;
+        }
+
+        .remove-favourite:hover {
+            background: #f8eeee;
+            color: #a5283a;
+        }
+
+        .empty-state {
+            padding: 55px 20px;
+            text-align: center;
+            border: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        .empty-state h3 {
+            font-family: Georgia, serif;
+            font-size: 25px;
+            font-weight: normal;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state a,
+        .login-message a {
+            display: inline-block;
+            padding: 11px 18px;
+            background: var(--green);
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .empty-state a:hover,
+        .login-message a:hover {
+            background: #265b3a;
+        }
+
+        .login-message {
+            text-align: center;
+            padding: 55px 20px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        .login-message p {
+            color: var(--muted);
+            margin-bottom: 20px;
+        }
+
+        footer {
+            padding: 25px;
+            text-align: center;
+            background: var(--page);
+            color: var(--muted);
+            border-top: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        @media (max-width: 950px) {
+            .recipe-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            header,
+            .page-intro,
+            .favourites-section {
+                padding-left: 5%;
+                padding-right: 5%;
+            }
+        }
+
+        @media (max-width: 700px) {
+            header {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            nav {
+                gap: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 24px;
+            }
+
+            nav {
+                gap: 10px;
+            }
+
+            nav a {
+                font-size: 12px;
+            }
+
+            .recipe-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-intro {
+                padding-top: 42px;
+            }
+
+            .favourites-heading h2 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">RecipeNest.</div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="index.html#recipes">Recipes</a>
+        <a href="favourites.html">Favourites</a>
+        <a href="profile.html">My Profile</a>
+        <a href="add-recipe.html">Share a recipe</a>
+
+        <div class="account-area" id="accountArea">
+            <a href="login.html">Log in</a>
+            <a href="register.html">Create account</a>
+        </div>
+    </nav>
+</header>
+
+<section class="page-intro">
+    <p>Your personal collection</p>
+    <h1>My Favourites</h1>
+    <p class="intro-description">
+        The recipes you love, all in one place.
+    </p>
+</section>
+
+<main class="favourites-section">
+
+    <div class="favourites-heading">
+        <h2>Saved recipes</h2>
+        <span class="favourites-count" id="favouritesCount">Loading...</span>
+    </div>
+
+    <div id="favouritesContent">
+        <p>Loading your favourite recipes...</p>
+    </div>
+
+</main>
+
+<footer>
+    <p>RecipeNest © 2026 — Every recipe tells a story.</p>
+</footer>
+
+<script>
+    const favouritesContent = document.getElementById("favouritesContent");
+    const favouritesCount = document.getElementById("favouritesCount");
+    const accountArea = document.getElementById("accountArea");
+
+    let favourites = [];
+
+    // ==========================================
+    // CHECK LOGIN
+    // ==========================================
+
+    async function loadCurrentUser() {
+        try {
+            const response = await fetch("/api/auth/me");
+
+            if (!response.ok) {
+                throw new Error("Not logged in");
+            }
+
+            const user = await response.json();
+
+            accountArea.innerHTML = "";
+
+            const username = document.createElement("span");
+            username.textContent = user.username || "Account";
+            username.style.cssText =
+                "font-size:13px;color:var(--green)";
+
+            const logoutButton = document.createElement("button");
+            logoutButton.type = "button";
+            logoutButton.textContent = "Log out";
+            logoutButton.addEventListener("click", logoutUser);
+
+            accountArea.append(username, logoutButton);
+
+            await loadFavourites();
+
+        } catch (error) {
+            accountArea.innerHTML =
+                '<a href="login.html">Log in</a><a href="register.html">Create account</a>';
+
+            favouritesCount.textContent = "";
+
+            favouritesContent.innerHTML = `
+                <div class="login-message">
+                    <h3>Log in to see your favourites</h3>
+                    <p>Your saved recipes will be waiting for you when you sign in.</p>
+                    <a href="login.html">Log in</a>
+                </div>
+            `;
+        }
+    }
+
+    async function logoutUser() {
+        try {
+            const response = await fetch("/api/auth/logout", {
+                method: "POST"
+            });
+
+            if (!response.ok) {
+                throw new Error("Could not log out.");
+            }
+
+            window.location.href = "index.html";
+
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    // ==========================================
+    // LOAD FAVOURITES
+    // ==========================================
+
+    async function loadFavourites() {
+        try {
+            const response = await fetch("/api/favourites");
+
+            if (!response.ok) {
+                throw new Error("Could not load your favourites.");
+            }
+
+            favourites = await response.json();
+
+            displayFavourites();
+
+        } catch (error) {
+            console.error("Favourites error:", error);
+
+            favouritesContent.innerHTML =
+                "<p>Could not load your favourites. Please refresh the page.</p>";
+
+            favouritesCount.textContent = "";
+        }
+    }
+
+    // ==========================================
+    // DISPLAY FAVOURITES
+    // ==========================================
+
+    function displayFavourites() {
+        favouritesContent.innerHTML = "";
+
+        favouritesCount.textContent =
+            `${favourites.length} saved ${favourites.length === 1 ? "recipe" : "recipes"}`;
+
+        if (favourites.length === 0) {
+            favouritesContent.innerHTML = `
+                <div class="empty-state">
+                    <h3>Your collection is waiting.</h3>
+                    <p>
+                        You haven't saved any recipes yet.
+                        Explore RecipeNest and tap the heart on a recipe you love.
+                    </p>
+                    <a href="index.html#recipes">Explore recipes</a>
+                </div>
+            `;
+            return;
+        }
+
+        const grid = document.createElement("div");
+        grid.className = "recipe-grid";
+
+        favourites.forEach(recipe => {
+            grid.appendChild(createFavouriteCard(recipe));
+        });
+
+        favouritesContent.appendChild(grid);
+    }
+
+    // ==========================================
+    // FAVOURITE RECIPE CARD
+    // ==========================================
+
+    function createFavouriteCard(recipe) {
+        const card = document.createElement("article");
+        card.className = "recipe-card";
+        card.tabIndex = 0;
+
+        const image = document.createElement("img");
+        image.className = "recipe-image";
+        image.src = recipe.image_path || "";
+        image.alt = recipe.name || "Recipe";
+        image.loading = "lazy";
+
+        image.addEventListener("error", () => {
+            image.alt = "Recipe picture could not be loaded";
+        });
+
+        const removeButton = document.createElement("button");
+        removeButton.type = "button";
+        removeButton.className = "remove-favourite";
+        removeButton.textContent = "♥";
+        removeButton.title = "Remove from favourites";
+        removeButton.setAttribute("aria-label", "Remove from favourites");
+
+        removeButton.addEventListener("click", event => {
+            event.stopPropagation();
+            removeFavourite(recipe.id);
+        });
+
+        const info = document.createElement("div");
+        info.className = "recipe-info";
+
+        const category = document.createElement("span");
+        category.className = "category";
+        category.textContent = recipe.category || "Recipe";
+
+        const title = document.createElement("h3");
+        title.textContent = recipe.name;
+
+        const description = document.createElement("p");
+        description.textContent =
+            "Discover how to make this delicious meal.";
+
+        const time = document.createElement("span");
+        time.className = "time";
+        time.textContent =
+            `Cooking time: ${recipe.cooking_time || "—"} minutes`;
+
+        info.append(category, title, description, time);
+
+        if (recipe.uploader_id && recipe.uploader_name) {
+            const uploader = document.createElement("div");
+            uploader.className = "uploader";
+
+            if (recipe.uploader_picture) {
+                const avatar = document.createElement("img");
+                avatar.src = recipe.uploader_picture;
+                avatar.alt = "";
+                avatar.loading = "lazy";
+
+                avatar.addEventListener("error", () => {
+                    avatar.style.display = "none";
+                });
+
+                uploader.appendChild(avatar);
+            }
+
+            const uploaderDetails = document.createElement("span");
+            uploaderDetails.className = "uploader-details";
+
+            const uploadedText = document.createTextNode("Uploaded by ");
+
+            const profileLink = document.createElement("a");
+            profileLink.href =
+                `user-profile.html?id=${encodeURIComponent(recipe.uploader_id)}`;
+            profileLink.textContent = recipe.uploader_name;
+
+            profileLink.addEventListener("click", event => {
+                event.stopPropagation();
+            });
+
+            uploaderDetails.append(uploadedText, profileLink);
+            uploader.appendChild(uploaderDetails);
+
+            uploader.addEventListener("click", event => {
+                event.stopPropagation();
+            });
+
+            info.appendChild(uploader);
+        }
+
+        card.append(image, removeButton, info);
+
+        card.addEventListener("click", () => {
+            window.location.href =
+                `recipe.html?id=${encodeURIComponent(recipe.id)}`;
+        });
+
+        card.addEventListener("keydown", event => {
+            if (
+                event.target.closest("button") ||
+                event.target.closest("a") ||
+                event.key === "Tab"
+            ) {
+                return;
+            }
+
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+
+                window.location.href =
+                    `recipe.html?id=${encodeURIComponent(recipe.id)}`;
+            }
+        });
+
+        return card;
+    }
+
+    // ==========================================
+    // REMOVE FAVOURITE
+    // ==========================================
+
+    async function removeFavourite(recipeId) {
+        const confirmed = confirm(
+            "Remove this recipe from your favourites?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+            const response = await fetch(
+                `/api/favourites/${encodeURIComponent(recipeId)}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Could not remove favourite.");
+            }
+
+            favourites = favourites.filter(
+                recipe => Number(recipe.id) !== Number(recipeId)
+            );
+
+            displayFavourites();
+
+        } catch (error) {
+            alert(error.message);
+        }
+    }
+
+    // ==========================================
+    // START PAGE
+    // ==========================================
+
+    loadCurrentUser();
+
+</script>
+
+<script src="navbar.js" defer></script>
+
+</body>
+</html>

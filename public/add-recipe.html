@@ -1,0 +1,639 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Share a Recipe | RecipeNest</title>
+
+    <link rel="stylesheet" href="navbar.css">
+    <script src="theme.js"></script>
+<script>
+    (function () {
+        const theme = localStorage.getItem("recipenest-theme") || "light";
+        document.documentElement.setAttribute(
+            "data-theme",
+            theme === "dark" ? "dark" : "light"
+        );
+    })();
+</script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #fffdf8;
+            color: #26352b;
+            line-height: 1.6;
+        }
+
+        header {
+            background: #fff;
+            border-bottom: 1px solid #e8ecdf;
+            padding: 17px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            color: #32734b;
+            font-size: 25px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        nav {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: #435347;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        nav a:hover {
+            color: #32734b;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 760px;
+            margin: 45px auto;
+        }
+
+        .intro {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .intro h1 {
+            font-size: 32px;
+            color: #285c3b;
+            margin-bottom: 8px;
+        }
+
+        .intro p {
+            color: #748075;
+            font-size: 15px;
+        }
+
+        .recipe-form {
+            background: #fff;
+            color: #26352b;
+            border: 1px solid #e8ecdf;
+            padding: 32px;
+            border-radius: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .recipe-form label {
+            display: block;
+            color: #26352b;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .recipe-form input,
+        .recipe-form select,
+        .recipe-form textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce3d9;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            background: #fff;
+            color: #26352b;
+        }
+
+        .recipe-form input:focus,
+        .recipe-form select:focus,
+        .recipe-form textarea:focus {
+            outline: none;
+            border-color: #55956a;
+        }
+
+        .recipe-form textarea {
+            min-height: 130px;
+            resize: vertical;
+        }
+
+        .time-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .hint {
+            color: #849087;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .image-preview {
+            display: none;
+            width: 100%;
+            max-height: 300px;
+            object-fit: cover;
+            margin-top: 12px;
+            border-radius: 7px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: #32734b;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: #265c3b;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .message {
+            display: none;
+            padding: 13px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .error {
+            background: #fff0ed;
+            color: #a33425;
+        }
+
+        .success {
+            background: #edf8ef;
+            color: #28623a;
+        }
+
+        .access-box {
+            display: none;
+            background: #fff;
+            color: #26352b;
+            border: 1px solid #e8ecdf;
+            padding: 35px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .access-box h2 {
+            color: #285c3b;
+            margin-bottom: 10px;
+        }
+
+        .access-box p {
+            color: #748075;
+            margin-bottom: 20px;
+        }
+
+        .access-box a {
+            display: inline-block;
+            padding: 11px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            text-decoration: none;
+            background: #32734b;
+            color: white;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #879087;
+            font-size: 13px;
+            border-top: 1px solid #e8ecdf;
+            margin-top: 50px;
+        }
+
+        /* ==================================
+           ADD RECIPE PAGE - DARK MODE
+        ================================== */
+
+        html[data-theme="dark"] body {
+            background: #171a18 !important;
+            color: #f2f2ed !important;
+        }
+
+        html[data-theme="dark"] .container {
+            color: #f2f2ed !important;
+        }
+
+        html[data-theme="dark"] .intro h1 {
+            color: #f2f2ed !important;
+        }
+
+        html[data-theme="dark"] .intro p {
+            color: #c2cbc4 !important;
+        }
+
+        /* Recipe form card */
+
+        html[data-theme="dark"] .recipe-form {
+            background: #252c28 !important;
+            color: #f2f2ed !important;
+            border: 1px solid #39423c !important;
+        }
+
+        html[data-theme="dark"] .recipe-form label {
+            color: #f2f2ed !important;
+        }
+
+        /* Form fields */
+
+        html[data-theme="dark"] .recipe-form input,
+        html[data-theme="dark"] .recipe-form select,
+        html[data-theme="dark"] .recipe-form textarea {
+            background: #303833 !important;
+            color: #ffffff !important;
+            border: 1px solid #68746b !important;
+        }
+
+        html[data-theme="dark"] .recipe-form input::placeholder,
+        html[data-theme="dark"] .recipe-form textarea::placeholder {
+            color: #c2cbc4 !important;
+            opacity: 1 !important;
+        }
+
+        html[data-theme="dark"] .recipe-form select option {
+            background: #303833 !important;
+            color: #ffffff !important;
+        }
+
+        html[data-theme="dark"] .recipe-form input[type="file"] {
+            color: #f2f2ed !important;
+        }
+
+        html[data-theme="dark"] .recipe-form input:focus,
+        html[data-theme="dark"] .recipe-form select:focus,
+        html[data-theme="dark"] .recipe-form textarea:focus {
+            border-color: #78b88b !important;
+            outline: none;
+        }
+
+        /* Hint text */
+
+        html[data-theme="dark"] .recipe-form .hint {
+            color: #c2cbc4 !important;
+        }
+
+        /* Login required card */
+
+        html[data-theme="dark"] .access-box {
+            background: #252c28 !important;
+            color: #f2f2ed !important;
+            border: 1px solid #39423c !important;
+        }
+
+        html[data-theme="dark"] .access-box h2 {
+            color: #f2f2ed !important;
+        }
+
+        html[data-theme="dark"] .access-box p {
+            color: #c2cbc4 !important;
+        }
+
+        html[data-theme="dark"] .access-box a {
+            background: #32734b !important;
+            color: #ffffff !important;
+        }
+
+        /* Error and success messages */
+
+        html[data-theme="dark"] .recipe-form .error {
+            background: #492923 !important;
+            color: #ffd6ce !important;
+        }
+
+        html[data-theme="dark"] .recipe-form .success {
+            background: #203e2a !important;
+            color: #c8f0d0 !important;
+        }
+
+        /* Footer */
+
+        html[data-theme="dark"] body footer {
+            background: #202522 !important;
+            color: #f2f2ed !important;
+            border-color: #39423c !important;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                flex-direction: column;
+            }
+
+            nav {
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .container {
+                margin: 30px auto;
+            }
+
+            .recipe-form {
+                padding: 22px;
+            }
+
+            .time-grid {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .intro h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html" class="logo">RecipeNest</a>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="index.html#recipes">Recipes</a>
+        <a href="profile.html">My Profile</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <div class="intro">
+        <h1>Share Your Recipe</h1>
+        <p>Share something delicious with the RecipeNest community.</p>
+    </div>
+
+    <div id="accessBox" class="access-box">
+        <h2>Login Required</h2>
+        <p>You need to be logged in before you can share a recipe.</p>
+        <a href="login.html">Login</a>
+        <a href="register.html">Create Account</a>
+    </div>
+
+    <form id="recipeForm" class="recipe-form" style="display:none;">
+
+        <div id="errorMessage" class="message error"></div>
+        <div id="successMessage" class="message success"></div>
+
+        <div class="form-group">
+            <label for="name">Recipe Name</label>
+            <input type="text" id="name" name="name"
+                   placeholder="e.g. Nigerian Jollof Rice" required>
+        </div>
+
+        <div class="form-group">
+            <label for="category">Recipe Category</label>
+            <select id="category" name="category" required>
+                <option value="">Choose a category</option>
+                <option value="Main course">Main Course</option>
+                <option value="Breakfast">Breakfast</option>
+                <option value="Snacks">Snacks</option>
+                <option value="Desserts">Desserts</option>
+                <option value="Drinks">Drinks</option>
+                <option value="Healthy meals">Healthy Meals</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="recipeImage">Recipe Image</label>
+            <input type="file" id="recipeImage" name="recipeImage"
+                   accept="image/*" required>
+            <p class="hint">Choose a clear food picture. Maximum size: 5MB.</p>
+            <img id="imagePreview" class="image-preview" alt="Recipe preview">
+        </div>
+
+        <div class="time-grid">
+            <div class="form-group">
+                <label for="prepTime">Preparation Time (minutes)</label>
+                <input type="number" id="prepTime" min="0"
+                       placeholder="e.g. 15" required>
+            </div>
+
+            <div class="form-group">
+                <label for="cookingTime">Cooking Time (minutes)</label>
+                <input type="number" id="cookingTime" min="0"
+                       placeholder="e.g. 30" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="ingredients">Ingredients</label>
+            <textarea id="ingredients" name="ingredients"
+                      placeholder="Enter each ingredient on a new line..."
+                      required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="instructions">Cooking Instructions</label>
+            <textarea id="instructions" name="instructions"
+                      placeholder="Explain how to prepare this recipe step by step..."
+                      required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="videoUrl">Cooking Video URL (Optional)</label>
+            <input type="url" id="videoUrl" name="video_url"
+                   placeholder="https://youtube.com/...">
+        </div>
+
+        <button type="submit" id="submitBtn" class="submit-btn">
+            Share Recipe
+        </button>
+
+    </form>
+
+</main>
+
+<footer>
+    © 2026 RecipeNest. Made for people who love good food.
+</footer>
+
+<script>
+    const recipeForm = document.getElementById("recipeForm");
+    const accessBox = document.getElementById("accessBox");
+    const imageInput = document.getElementById("recipeImage");
+    const imagePreview = document.getElementById("imagePreview");
+    const submitBtn = document.getElementById("submitBtn");
+
+    const errorMessage = document.getElementById("errorMessage");
+    const successMessage = document.getElementById("successMessage");
+
+    // Check whether the user is logged in
+    async function checkLogin() {
+        try {
+            const response = await fetch("/api/auth/me", {
+                credentials: "include"
+            });
+
+            const data = await response.json();
+            const user = data.user || data;
+
+            if (response.ok && (
+                user.id || user.user_id || user.email
+            )) {
+                recipeForm.style.display = "block";
+                accessBox.style.display = "none";
+            } else {
+                recipeForm.style.display = "none";
+                accessBox.style.display = "block";
+            }
+
+        } catch (error) {
+            recipeForm.style.display = "none";
+            accessBox.style.display = "block";
+        }
+    }
+
+    checkLogin();
+
+    // Preview selected image
+    imageInput.addEventListener("change", function () {
+        const file = this.files[0];
+
+        imagePreview.style.display = "none";
+
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            showError("Please select a valid image.");
+            this.value = "";
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            showError("Your image must not be larger than 5MB.");
+            this.value = "";
+            return;
+        }
+
+        clearMessages();
+
+        const reader = new FileReader();
+
+        reader.onload = function (event) {
+            imagePreview.src = event.target.result;
+            imagePreview.style.display = "block";
+        };
+
+        reader.readAsDataURL(file);
+    });
+
+    function showError(message) {
+        errorMessage.textContent = message;
+        errorMessage.style.display = "block";
+        successMessage.style.display = "none";
+    }
+
+    function showSuccess(message) {
+        successMessage.textContent = message;
+        successMessage.style.display = "block";
+        errorMessage.style.display = "none";
+    }
+
+    function clearMessages() {
+        errorMessage.style.display = "none";
+        successMessage.style.display = "none";
+    }
+
+    // Submit recipe
+    recipeForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        clearMessages();
+
+        const file = imageInput.files[0];
+
+        if (!file) {
+            showError("Please upload a recipe image.");
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            showError("Your image must not be larger than 5MB.");
+            return;
+        }
+
+        const prepTime = Number(document.getElementById("prepTime").value);
+        const cookingTime = Number(document.getElementById("cookingTime").value);
+
+        if (prepTime < 0 || cookingTime < 0) {
+            showError("Time cannot be negative.");
+            return;
+        }
+
+        const totalTime = prepTime + cookingTime;
+        const formData = new FormData();
+
+        formData.append("name", document.getElementById("name").value.trim());
+        formData.append("category", document.getElementById("category").value);
+        formData.append("cooking_time", totalTime);
+        formData.append("ingredients", document.getElementById("ingredients").value.trim());
+        formData.append("instructions", document.getElementById("instructions").value.trim());
+        formData.append("video_url", document.getElementById("videoUrl").value.trim());
+        formData.append("recipeImage", file);
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sharing your recipe...";
+
+        try {
+            const response = await fetch("/api/recipes", {
+                method: "POST",
+                body: formData,
+                credentials: "include"
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Unable to share your recipe.");
+            }
+
+            showSuccess("Your recipe has been shared successfully! Returning to recipes...");
+
+            recipeForm.reset();
+            imagePreview.src = "";
+            imagePreview.style.display = "none";
+
+            setTimeout(function () {
+                window.location.href = "index.html";
+            }, 1800);
+
+        } catch (error) {
+            showError(error.message || "Something went wrong. Please try again.");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Share Recipe";
+        }
+    });
+</script>
+
+<script src="navbar.js" defer></script>
+
+</body>
+</html>

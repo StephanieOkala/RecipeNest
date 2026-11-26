@@ -1,0 +1,1326 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recipe Details | RecipeNest</title>
+
+<script>
+(function () {
+    const theme = localStorage.getItem("recipenest-theme") || "light";
+    document.documentElement.setAttribute(
+        "data-theme",
+        theme === "dark" ? "dark" : "light"
+    );
+})();
+</script>
+
+<link rel="stylesheet" href="navbar.css">
+<script src="theme.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f7f8f5;
+    color: #26352c;
+    line-height: 1.6;
+}
+
+header {
+    background: #245c3b;
+    color: white;
+    padding: 18px 7%;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+main {
+    max-width: 900px;
+    margin: 35px auto;
+    padding: 0 18px;
+}
+
+.recipe-card,
+.comments-section {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px #0000000a;
+}
+
+h1, h2, h3 {
+    color: #245c3b;
+    margin-bottom: 12px;
+}
+
+.meta {
+    color: #718078;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.recipe-image {
+    display: block;
+    width: 100%;
+    max-height: 460px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin: 18px 0;
+    background: #edf1ed;
+}
+
+.uploader,
+.comment-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.uploader {
+    padding: 12px;
+    background: #f3f7f2;
+    border-radius: 9px;
+    margin: 18px 0;
+}
+
+.uploader img,
+.avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.recipe-content {
+    margin-top: 22px;
+}
+
+.recipe-content p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+iframe {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 10px;
+}
+
+button,
+.link-button {
+    border: 0;
+    padding: 9px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 13px;
+    margin: 5px 5px 5px 0;
+}
+
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+    outline: 2px solid #4a9c68;
+    outline-offset: 3px;
+}
+
+.primary {
+    background: #287447;
+    color: white;
+}
+
+.secondary {
+    background: #e9eee9;
+    color: #26352c;
+}
+
+.danger {
+    background: #c0392b;
+    color: white;
+}
+
+.like-button {
+    background: #f3f5f3;
+    color: #287447;
+}
+
+.like-button.liked {
+    background: #e1f2e7;
+    color: #176b38;
+    font-weight: bold;
+}
+
+textarea {
+    width: 100%;
+    min-height: 85px;
+    padding: 12px;
+    border: 1px solid #ccd5cc;
+    border-radius: 8px;
+    font: inherit;
+    resize: vertical;
+    margin: 8px 0;
+}
+
+.comment {
+    padding: 18px 0;
+    border-bottom: 1px solid #e8ece8;
+}
+
+.comment:last-child {
+    border-bottom: 0;
+}
+
+.comment-header {
+    margin-bottom: 8px;
+}
+
+.comment-date {
+    font-size: 12px;
+    color: #89938c;
+}
+
+.comment-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin: 8px 0;
+}
+
+.comment-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.reply-list {
+    margin: 12px 0 0 35px;
+    padding-left: 15px;
+    border-left: 2px solid #e5eee6;
+}
+
+.reply {
+    padding: 12px 0;
+}
+
+.reply-form {
+    margin: 10px 0 10px 35px;
+}
+
+.message {
+    color: #718078;
+    margin: 10px 0;
+}
+
+.author-label {
+    display: inline-block;
+    font-size: 11px;
+    background: #e4f2e7;
+    color: #287447;
+    padding: 3px 8px;
+    border-radius: 12px;
+    margin-top: 4px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.comment-menu {
+    position: relative;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.menu-trigger {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: transparent;
+    color: #758078;
+    font-size: 22px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.menu-trigger:hover {
+    background: #edf2ed;
+    color: #287447;
+}
+
+.comment-menu[open] .menu-trigger {
+    background: #edf2ed;
+    color: #287447;
+}
+
+.menu-options {
+    position: absolute;
+    top: 38px;
+    right: 0;
+    width: 165px;
+    background: white;
+    border: 1px solid #e4e9e4;
+    border-radius: 8px;
+    padding: 5px;
+    z-index: 50;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
+}
+
+.menu-options button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 10px;
+    margin: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #26352c;
+    text-align: left;
+    font-size: 13px;
+}
+
+.menu-options button:hover {
+    background: #f1f5f1;
+}
+
+.menu-options button.delete-option {
+    color: #c0392b;
+}
+
+.menu-options button.delete-option:hover {
+    background: #fff0ee;
+}
+
+.menu-options button span {
+    margin-right: 9px;
+    font-size: 15px;
+}
+
+.hidden {
+    display: none;
+}
+
+a {
+    color: #287447;
+}
+
+/* DARK MODE */
+
+html[data-theme="dark"] body {
+    background: #171a18;
+    color: #f2f2ed;
+}
+
+html[data-theme="dark"] .recipe-card,
+html[data-theme="dark"] .comments-section {
+    background: #252c28;
+    color: #f2f2ed;
+    box-shadow: none;
+    border: 1px solid #39423c;
+}
+
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3 {
+    color: #e8f0e9;
+}
+
+html[data-theme="dark"] .meta,
+html[data-theme="dark"] .comment-date,
+html[data-theme="dark"] .message {
+    color: #b4c0b7;
+}
+
+html[data-theme="dark"] .uploader {
+    background: #303833;
+}
+
+html[data-theme="dark"] .uploader .meta {
+    color: #c2cbc4;
+}
+
+html[data-theme="dark"] .comment {
+    border-color: #39423c;
+}
+
+html[data-theme="dark"] .reply-list {
+    border-color: #65766a;
+}
+
+html[data-theme="dark"] .author-label {
+    background: #294c35;
+    color: #c1ebcb;
+    border: 1px solid #416b4c;
+}
+
+html[data-theme="dark"] textarea {
+    background: #303833;
+    color: #f2f2ed;
+    border-color: #536158;
+}
+
+html[data-theme="dark"] textarea::placeholder {
+    color: #aab6ad;
+}
+
+html[data-theme="dark"] .secondary {
+    background: #39443d;
+    color: #f2f2ed;
+}
+
+html[data-theme="dark"] .like-button {
+    background: #303833;
+    color: #a9d9b5;
+}
+
+html[data-theme="dark"] .like-button.liked {
+    background: #294c35;
+    color: #c1ebcb;
+}
+
+html[data-theme="dark"] .menu-trigger {
+    color: #c2cbc4;
+}
+
+html[data-theme="dark"] .menu-trigger:hover,
+html[data-theme="dark"] .comment-menu[open] .menu-trigger {
+    background: #39443d;
+    color: #d2ead8;
+}
+
+html[data-theme="dark"] .menu-options {
+    background: #252c28;
+    border-color: #465249;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] .menu-options button {
+    color: #f2f2ed;
+}
+
+html[data-theme="dark"] .menu-options button:hover {
+    background: #354139;
+}
+
+html[data-theme="dark"] .menu-options button.delete-option {
+    color: #ffaaa3;
+}
+
+html[data-theme="dark"] .menu-options button.delete-option:hover {
+    background: #49302d;
+}
+
+html[data-theme="dark"] a {
+    color: #9bd4aa;
+}
+
+@media (max-width: 600px) {
+    .recipe-card,
+    .comments-section {
+        padding: 17px;
+    }
+
+    .reply-list {
+        margin-left: 12px;
+        padding-left: 10px;
+    }
+
+    .reply-form {
+        margin-left: 12px;
+    }
+
+    .comment-header {
+        align-items: flex-start;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html">RecipeNest</a>
+</header>
+
+<main>
+
+<section class="recipe-card">
+    <div id="recipeContent">Loading recipe...</div>
+</section>
+
+<section class="comments-section">
+    <h2>Comments</h2>
+
+    <p class="meta">
+        Join the conversation. Share your thoughts and help others discover great recipes.
+    </p>
+
+    <div id="commentFormArea"></div>
+
+    <div id="commentsList">
+        <p class="message">Loading comments...</p>
+    </div>
+</section>
+
+</main>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const recipeId = params.get("id");
+
+const recipeContent = document.getElementById("recipeContent");
+const commentsList = document.getElementById("commentsList");
+const commentFormArea = document.getElementById("commentFormArea");
+
+const defaultAvatar =
+    "https://placehold.co/100x100/e8eee6/32734b?text=User";
+
+let currentUser = null;
+let recipeOwnerId = null;
+
+/* ======================================
+   SAFE TEXT AND IMAGE HELPERS
+====================================== */
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function imageUrl(path) {
+    if (!path) return defaultAvatar;
+
+    const imagePath = String(path).trim();
+
+    // External image URLs, including Pexels
+    if (/^https?:\/\//i.test(imagePath)) {
+        return imagePath;
+    }
+
+    // Local images uploaded into public/uploads
+    return "/" + imagePath.replace(/^\/+/, "");
+}
+
+function setImageFallback(img) {
+    img.onerror = function () {
+        this.onerror = null;
+        this.src = defaultAvatar;
+    };
+}
+
+/* ======================================
+   CURRENT USER
+====================================== */
+
+async function getCurrentUser() {
+    try {
+        const response = await fetch("/api/auth/me");
+
+        if (response.ok) {
+            currentUser = await response.json();
+        }
+    } catch (error) {
+        console.error("Login check failed:", error);
+    }
+}
+
+/* ======================================
+   THREE-DOT MENU
+====================================== */
+
+function createOwnerMenu(editFunction, deleteFunction) {
+    const menu = document.createElement("details");
+    menu.className = "comment-menu";
+
+    const trigger = document.createElement("summary");
+    trigger.className = "menu-trigger";
+    trigger.textContent = "⋮";
+    trigger.setAttribute("aria-label", "Comment options");
+    trigger.setAttribute("title", "More options");
+
+    const options = document.createElement("div");
+    options.className = "menu-options";
+
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.innerHTML = "<span>✎</span> Edit";
+
+    editButton.addEventListener("click", () => {
+        menu.open = false;
+        editFunction();
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "delete-option";
+    deleteButton.innerHTML = "<span>⌫</span> Delete";
+
+    deleteButton.addEventListener("click", () => {
+        menu.open = false;
+        deleteFunction();
+    });
+
+    options.append(editButton, deleteButton);
+    menu.append(trigger, options);
+
+    return menu;
+}
+
+document.addEventListener("click", function(event) {
+    document.querySelectorAll(".comment-menu[open]").forEach(menu => {
+        if (!menu.contains(event.target)) {
+            menu.open = false;
+        }
+    });
+});
+
+/* ======================================
+   LOAD RECIPE
+====================================== */
+
+async function loadRecipe() {
+    if (!recipeId) {
+        recipeContent.textContent = "Recipe ID is missing.";
+        return;
+    }
+
+    recipeContent.textContent = "Loading recipe...";
+
+    try {
+        const response = await fetch(
+            `/api/recipes/${encodeURIComponent(recipeId)}`
+        );
+
+        if (!response.ok) {
+            recipeContent.textContent =
+                response.status === 404
+                    ? "Recipe could not be found."
+                    : "Could not load this recipe. Please refresh the page.";
+
+            console.error("Recipe request failed:", response.status);
+            return;
+        }
+
+        const recipe = await response.json();
+
+        if (!recipe || !recipe.id) {
+            recipeContent.textContent =
+                "The recipe information could not be read.";
+            return;
+        }
+
+        recipeOwnerId = recipe.uploader_id;
+
+        const isOwner = currentUser &&
+            Number(currentUser.id) === Number(recipe.uploader_id);
+
+        let videoHTML = "";
+
+        if (recipe.video_url) {
+            let videoId = "";
+
+            try {
+                const url = new URL(recipe.video_url.trim());
+
+                if (url.hostname === "youtu.be") {
+                    videoId = url.pathname.slice(1);
+                } else if (
+                    ["youtube.com", "www.youtube.com", "m.youtube.com"].includes(url.hostname)
+                ) {
+                    if (url.pathname === "/watch") {
+                        videoId = url.searchParams.get("v") || "";
+                    } else if (
+                        url.pathname.startsWith("/embed/") ||
+                        url.pathname.startsWith("/shorts/")
+                    ) {
+                        videoId = url.pathname.split("/")[2] || "";
+                    }
+                }
+            } catch (error) {
+                console.warn("Video URL could not be parsed:", error);
+            }
+
+            if (/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+                videoHTML = `
+                    <div class="recipe-content">
+                        <h3>Watch Recipe Video</h3>
+                        <iframe
+                            src="https://www.youtube-nocookie.com/embed/${videoId}"
+                            allowfullscreen
+                            loading="lazy">
+                        </iframe>
+                    </div>`;
+            } else {
+                videoHTML = `
+                    <div class="recipe-content">
+                        <a href="${escapeHTML(recipe.video_url)}"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            Watch recipe video
+                        </a>
+                    </div>`;
+            }
+        }
+
+        const recipeImage = recipe.image_path
+            ? `<img
+                    class="recipe-image"
+                    src="${escapeHTML(imageUrl(recipe.image_path))}"
+                    alt="${escapeHTML(recipe.name)}"
+                    onerror="this.style.display='none';"
+                >`
+            : "";
+
+        recipeContent.innerHTML = `
+            <h1>${escapeHTML(recipe.name)}</h1>
+
+            <p class="meta">
+                ${escapeHTML(recipe.category || "Uncategorized")}
+                ·
+                ${escapeHTML(recipe.cooking_time || "—")} minutes
+            </p>
+
+            ${recipeImage}
+
+            <div class="uploader">
+                <img
+                    src="${escapeHTML(imageUrl(recipe.uploader_picture))}"
+                    alt="Uploader"
+                    onerror="this.src='${defaultAvatar}'"
+                >
+
+                <div>
+                    <strong>${escapeHTML(recipe.uploader_name || "RecipeNest member")}</strong>
+                    <div class="meta">Recipe contributor</div>
+                </div>
+            </div>
+
+            <div class="recipe-content">
+                <h3>Ingredients</h3>
+                <p>${escapeHTML(recipe.ingredients)}</p>
+            </div>
+
+            <div class="recipe-content">
+                <h3>Preparation Instructions</h3>
+                <p>${escapeHTML(recipe.instructions)}</p>
+            </div>
+
+            ${videoHTML}
+
+            ${isOwner ? `
+                <div style="margin-top:20px">
+                    <button
+                        class="primary"
+                        onclick="editRecipe(${Number(recipe.id)})">
+                        Edit Recipe
+                    </button>
+
+                    <button
+                        class="danger"
+                        onclick="deleteRecipe(${Number(recipe.id)})">
+                        Delete Recipe
+                    </button>
+                </div>
+            ` : ""}
+        `;
+
+    } catch (error) {
+        console.error("Recipe loading error:", error);
+
+        recipeContent.textContent =
+            "Something went wrong while loading this recipe. Please refresh the page.";
+    }
+}
+
+function editRecipe(id) {
+    window.location.href = `add-recipe.html?id=${id}`;
+}
+
+async function deleteRecipe(id) {
+    if (!confirm("Are you sure you want to delete this recipe?")) return;
+
+    try {
+        const response = await fetch(`/api/recipes/${id}`, {
+            method: "DELETE"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.message || "Could not delete recipe.");
+            return;
+        }
+
+        alert("Recipe deleted successfully!");
+        window.location.href = "index.html";
+
+    } catch (error) {
+        console.error(error);
+        alert("Something went wrong.");
+    }
+}
+
+/* ======================================
+   COMMENT FORM
+====================================== */
+
+function showCommentForm() {
+    if (!currentUser) {
+        commentFormArea.innerHTML = `
+            <p class="message">
+                <a href="login.html">Log in</a> or
+                <a href="register.html">create an account</a>
+                to comment, reply and like.
+            </p>`;
+        return;
+    }
+
+    commentFormArea.innerHTML = `
+        <form id="commentForm">
+            <textarea
+                id="commentInput"
+                maxlength="2000"
+                placeholder="Write a comment..."
+                required></textarea>
+
+            <button class="primary" type="submit">
+                Post Comment
+            </button>
+
+            <p id="commentMessage" class="message"></p>
+        </form>`;
+
+    document.getElementById("commentForm")
+        .addEventListener("submit", postComment);
+}
+
+async function postComment(event) {
+    event.preventDefault();
+
+    const input = document.getElementById("commentInput");
+    const message = document.getElementById("commentMessage");
+    const comment = input.value.trim();
+
+    if (!comment) {
+        message.textContent = "Please write a comment.";
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/recipes/${recipeId}/comments`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ comment })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            message.textContent =
+                result.message || "Could not post comment.";
+            return;
+        }
+
+        input.value = "";
+        message.textContent = "Comment posted!";
+
+        await loadComments();
+
+    } catch (error) {
+        console.error(error);
+        message.textContent = "Something went wrong.";
+    }
+}
+
+/* ======================================
+   LOAD COMMENTS
+====================================== */
+
+async function loadComments() {
+    try {
+        const response = await fetch(`/api/recipes/${recipeId}/comments`);
+
+        if (!response.ok) {
+            commentsList.textContent = "Could not load comments.";
+            return;
+        }
+
+        const comments = await response.json();
+
+        commentsList.innerHTML = "";
+
+        if (!comments.length) {
+            commentsList.innerHTML = `
+                <p class="message">
+                    No comments yet. Be the first to comment!
+                </p>`;
+            return;
+        }
+
+        for (const comment of comments) {
+            const card = await createCommentCard(comment);
+            commentsList.appendChild(card);
+        }
+
+    } catch (error) {
+        console.error("Comments loading error:", error);
+        commentsList.textContent =
+            "Something went wrong loading comments.";
+    }
+}
+
+async function createCommentCard(comment) {
+    const isOwner = currentUser &&
+        Number(currentUser.id) === Number(comment.user_id);
+
+    const card = document.createElement("div");
+    card.className = "comment";
+
+    const header = document.createElement("div");
+    header.className = "comment-header";
+
+    const avatar = document.createElement("img");
+    avatar.className = "avatar";
+    avatar.src = imageUrl(comment.profile_picture);
+    avatar.alt = "Profile picture";
+    setImageFallback(avatar);
+
+    const info = document.createElement("div");
+
+    const username = document.createElement("strong");
+    username.textContent = comment.username || "User";
+
+    const date = document.createElement("div");
+    date.className = "comment-date";
+    date.textContent = new Date(comment.created_at).toLocaleString();
+
+    info.append(username, date);
+
+    if (Number(comment.user_id) === Number(recipeOwnerId)) {
+        const author = document.createElement("span");
+        author.className = "author-label";
+        author.textContent = "Recipe author";
+        info.appendChild(author);
+    }
+
+    header.append(avatar, info);
+
+    if (isOwner) {
+        const menu = createOwnerMenu(
+            () => editComment(comment.id, comment.comment),
+            () => deleteComment(comment.id)
+        );
+
+        header.appendChild(menu);
+    }
+
+    const text = document.createElement("p");
+    text.className = "comment-text";
+    text.textContent = comment.comment;
+
+    const actions = document.createElement("div");
+    actions.className = "comment-actions";
+
+    const likeButton = document.createElement("button");
+    likeButton.className = "like-button";
+    likeButton.textContent = "♥ Like";
+
+    const likeCount = document.createElement("span");
+    likeCount.className = "meta";
+
+    await refreshLikeStatus(comment.id, likeButton, likeCount);
+
+    likeButton.addEventListener("click", async () => {
+        if (!currentUser) {
+            alert("Please log in to like comments.");
+            return;
+        }
+
+        const method =
+            likeButton.dataset.liked === "true" ? "DELETE" : "POST";
+
+        try {
+            const result = await fetch(
+                `/api/comments/${comment.id}/like`,
+                { method }
+            );
+
+            if (!result.ok) {
+                const data = await result.json();
+                alert(data.message || "Could not update like.");
+                return;
+            }
+
+            await refreshLikeStatus(comment.id, likeButton, likeCount);
+
+        } catch (error) {
+            console.error(error);
+            alert("Something went wrong.");
+        }
+    });
+
+    actions.append(likeButton, likeCount);
+
+    const replyArea = document.createElement("div");
+
+    if (currentUser) {
+        const replyButton = document.createElement("button");
+        replyButton.className = "secondary";
+        replyButton.textContent = "Reply";
+
+        replyButton.addEventListener("click", () => {
+            showReplyForm(comment.id, replyArea);
+        });
+
+        actions.appendChild(replyButton);
+    }
+
+    const repliesContainer = document.createElement("div");
+    repliesContainer.className = "reply-list";
+
+    card.append(header, text, actions, replyArea, repliesContainer);
+
+    await loadReplies(comment.id, repliesContainer);
+
+    return card;
+}
+
+async function refreshLikeStatus(commentId, button, countElement) {
+    try {
+        const response = await fetch(`/api/comments/${commentId}/likes`);
+
+        if (!response.ok) return;
+
+        const data = await response.json();
+
+        button.dataset.liked =
+            data.likedByUser ? "true" : "false";
+
+        button.classList.toggle("liked", data.likedByUser);
+
+        button.textContent =
+            data.likedByUser ? "♥ Liked" : "♥ Like";
+
+        countElement.textContent =
+            `${data.likesCount} ${data.likesCount === 1 ? "like" : "likes"}`;
+
+    } catch (error) {
+        console.error("Could not load like status:", error);
+    }
+}
+
+/* ======================================
+   REPLIES
+====================================== */
+
+async function loadReplies(commentId, container) {
+    try {
+        const response = await fetch(`/api/comments/${commentId}/replies`);
+
+        if (!response.ok) {
+            container.textContent = "Could not load replies.";
+            return;
+        }
+
+        const replies = await response.json();
+
+        container.innerHTML = "";
+
+        replies.forEach(reply => {
+            const item = document.createElement("div");
+            item.className = "reply";
+
+            const header = document.createElement("div");
+            header.className = "comment-header";
+
+            const avatar = document.createElement("img");
+            avatar.className = "avatar";
+            avatar.src = imageUrl(reply.profile_picture);
+            avatar.alt = "Profile picture";
+            setImageFallback(avatar);
+
+            const info = document.createElement("div");
+
+            const username = document.createElement("strong");
+            username.textContent = reply.username || "User";
+
+            const date = document.createElement("div");
+            date.className = "comment-date";
+            date.textContent =
+                new Date(reply.created_at).toLocaleString();
+
+            info.append(username, date);
+
+            if (Number(reply.user_id) === Number(recipeOwnerId)) {
+                const author = document.createElement("span");
+                author.className = "author-label";
+                author.textContent = "Recipe author";
+                info.appendChild(author);
+            }
+
+            header.append(avatar, info);
+
+            const text = document.createElement("p");
+            text.className = "comment-text";
+            text.textContent = reply.reply;
+
+            item.append(header, text);
+
+            if (
+                currentUser &&
+                Number(currentUser.id) === Number(reply.user_id)
+            ) {
+                const menu = createOwnerMenu(
+                    () => editReply(reply.id, reply.reply),
+                    () => deleteReply(reply.id)
+                );
+
+                header.appendChild(menu);
+            }
+
+            container.appendChild(item);
+        });
+
+    } catch (error) {
+        console.error(error);
+        container.textContent = "Could not load replies.";
+    }
+}
+
+function showReplyForm(commentId, container) {
+    container.innerHTML = `
+        <form class="reply-form">
+            <textarea
+                maxlength="2000"
+                placeholder="Write a reply..."
+                required></textarea>
+
+            <button class="primary" type="submit">
+                Send Reply
+            </button>
+
+            <button class="secondary cancel-reply" type="button">
+                Cancel
+            </button>
+
+            <p class="message"></p>
+        </form>`;
+
+    const form = container.querySelector("form");
+    const textarea = form.querySelector("textarea");
+    const message = form.querySelector(".message");
+
+    form.querySelector(".cancel-reply")
+        .addEventListener("click", () => {
+            container.innerHTML = "";
+        });
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const reply = textarea.value.trim();
+
+        if (!reply) {
+            message.textContent = "Write something first.";
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `/api/comments/${commentId}/replies`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ reply })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                message.textContent =
+                    result.message || "Could not send reply.";
+                return;
+            }
+
+            container.innerHTML = "";
+            await loadComments();
+
+        } catch (error) {
+            console.error(error);
+            message.textContent = "Something went wrong.";
+        }
+    });
+}
+
+async function editReply(id, oldReply) {
+    const updated = prompt("Edit your reply:", oldReply);
+
+    if (updated === null) return;
+
+    const reply = updated.trim();
+
+    if (!reply || reply.length > 2000) {
+        alert("Reply must contain 1–2000 characters.");
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/replies/${id}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ reply })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.message || "Could not update reply.");
+            return;
+        }
+
+        await loadComments();
+
+    } catch (error) {
+        console.error(error);
+        alert("Something went wrong.");
+    }
+}
+
+async function deleteReply(id) {
+    if (!confirm("Delete this reply?")) return;
+
+    try {
+        const response = await fetch(`/api/replies/${id}`, {
+            method: "DELETE"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.message || "Could not delete reply.");
+            return;
+        }
+
+        await loadComments();
+
+    } catch (error) {
+        console.error(error);
+        alert("Something went wrong.");
+    }
+}
+
+/* ======================================
+   EDIT AND DELETE COMMENTS
+====================================== */
+
+async function editComment(id, oldComment) {
+    const updated = prompt("Edit your comment:", oldComment);
+
+    if (updated === null) return;
+
+    const comment = updated.trim();
+
+    if (!comment || comment.length > 2000) {
+        alert("Comment must contain 1–2000 characters.");
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/comments/${id}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ comment })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.message || "Could not update comment.");
+            return;
+        }
+
+        await loadComments();
+
+    } catch (error) {
+        console.error(error);
+        alert("Something went wrong.");
+    }
+}
+
+async function deleteComment(id) {
+    if (!confirm("Delete this comment and its replies?")) return;
+
+    try {
+        const response = await fetch(`/api/comments/${id}`, {
+            method: "DELETE"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.message || "Could not delete comment.");
+            return;
+        }
+
+        await loadComments();
+
+    } catch (error) {
+        console.error(error);
+        alert("Something went wrong.");
+    }
+}
+
+/* ======================================
+   START PAGE
+====================================== */
+
+async function initializePage() {
+    await getCurrentUser();
+
+    showCommentForm();
+
+    await loadRecipe();
+
+    if (recipeId) {
+        await loadComments();
+    }
+}
+
+initializePage();
+</script>
+
+<script src="navbar.js" defer></script>
+
+</body>
+</html>

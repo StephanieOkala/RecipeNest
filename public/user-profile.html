@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Profile | RecipeNest</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #fffdf8;
+            color: #29291f;
+            line-height: 1.6;
+        }
+
+        header {
+            padding: 20px 7%;
+            border-bottom: 1px solid #eee9df;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            color: #32734b;
+            font-size: 26px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+
+        nav {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: #55584f;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        nav a:hover {
+            color: #32734b;
+        }
+
+        /* NOTIFICATIONS */
+
+        .notification-wrap {
+            position: relative;
+        }
+
+        .notification-wrap[hidden],
+        .notification-panel[hidden],
+        .notification-count[hidden] {
+            display: none;
+        }
+
+        .notification-button {
+            position: relative;
+            border: 1px solid #e8e2d8;
+            background: white;
+            color: #32734b;
+            border-radius: 25px;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -8px;
+            right: -7px;
+            background: #dc4545;
+            color: white;
+            min-width: 19px;
+            height: 19px;
+            padding: 0 5px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            line-height: 19px;
+        }
+
+        .notification-panel {
+            position: absolute;
+            top: 48px;
+            right: 0;
+            width: 350px;
+            max-width: calc(100vw - 30px);
+            max-height: 420px;
+            overflow-y: auto;
+            background: white;
+            border: 1px solid #eee9df;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,.12);
+            z-index: 100;
+        }
+
+        .notification-panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee9df;
+        }
+
+        .notification-panel-heading h2 {
+            font-size: 16px;
+        }
+
+        .mark-all-button {
+            border: none;
+            background: none;
+            color: #32734b;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .notification-item {
+            display: block;
+            width: 100%;
+            padding: 14px 15px;
+            border: none;
+            border-bottom: 1px solid #f1eee8;
+            background: white;
+            color: #29291f;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .notification-item:hover {
+            background: #f8faf6;
+        }
+
+        .notification-item.unread {
+            background: #f0f7ef;
+        }
+
+        .notification-item strong {
+            color: #32734b;
+        }
+
+        .notification-time {
+            display: block;
+            margin-top: 4px;
+            color: #88877e;
+            font-size: 11px;
+        }
+
+        .notification-empty {
+            padding: 25px 15px;
+            text-align: center;
+            color: #77776d;
+            font-size: 13px;
+        }
+
+        main {
+            max-width: 1050px;
+            margin: 35px auto 80px;
+            padding: 0 22px;
+        }
+
+        .cover {
+            height: 300px;
+            background: #dce6d9;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .profile-heading {
+            display: flex;
+            align-items: flex-end;
+            gap: 22px;
+            padding: 0 30px;
+            margin-top: -65px;
+            position: relative;
+        }
+
+        .avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 5px solid #fffdf8;
+            background: #e8eee6;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .profile-heading-text {
+            padding-bottom: 12px;
+        }
+
+        .profile-heading h1 {
+            font-size: 30px;
+            line-height: 1.2;
+        }
+
+        .profile-heading p {
+            color: #77776d;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .profile-content {
+            padding: 25px 30px;
+        }
+
+        .bio {
+            color: #62685e;
+            max-width: 650px;
+            white-space: pre-line;
+        }
+
+        .stats {
+            display: flex;
+            gap: 35px;
+            margin: 22px 0;
+            padding: 18px 0;
+            border-top: 1px solid #eee9df;
+            border-bottom: 1px solid #eee9df;
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 23px;
+            color: #32734b;
+        }
+
+        .stat span {
+            color: #77776d;
+            font-size: 13px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 40px 0 20px;
+        }
+
+        .section-heading h2 {
+            font-size: 25px;
+        }
+
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .recipe-card {
+            background: white;
+            border-bottom: 1px solid #e8e2d8;
+        }
+
+        .recipe-card a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .recipe-photo {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .recipe-card-content {
+            padding: 15px 0;
+        }
+
+        .recipe-category {
+            color: #32734b;
+            text-transform: uppercase;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .recipe-card h3 {
+            font-size: 18px;
+            margin: 5px 0;
+        }
+
+        .recipe-time {
+            font-size: 13px;
+            color: #77776d;
+        }
+
+        .empty-state {
+            padding: 35px 0;
+            color: #77776d;
+        }
+
+        .message {
+            padding: 50px 0;
+            color: #77776d;
+            text-align: center;
+        }
+
+        @media (max-width: 750px) {
+            .recipe-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .cover {
+                height: 220px;
+            }
+
+            .profile-content {
+                padding: 20px 15px;
+            }
+
+            .profile-heading {
+                padding: 0 15px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+            }
+
+            nav {
+                gap: 14px;
+            }
+
+            .notification-panel {
+                right: auto;
+                left: 0;
+            }
+
+            .cover {
+                height: 170px;
+            }
+
+            .avatar {
+                width: 105px;
+                height: 105px;
+            }
+
+            .profile-heading {
+                margin-top: -50px;
+                gap: 12px;
+            }
+
+            .profile-heading h1 {
+                font-size: 23px;
+            }
+
+            .profile-heading p {
+                font-size: 12px;
+            }
+
+            .recipe-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                gap: 25px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="navbar.css">
+<script src="theme.js"></script>
+</head>
+
+<body>
+
+<header>
+    <a class="logo" href="index.html">RecipeNest.</a>
+
+    <div class="header-actions">
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="index.html#recipes">Recipes</a>
+            <a href="index.html#share">Share a recipe</a>
+        </nav>
+
+        <!-- NOTIFICATION BELL -->
+
+        <div class="notification-wrap" id="notificationWrap" hidden>
+
+            <button
+                class="notification-button"
+                id="notificationButton"
+                type="button"
+                aria-expanded="false"
+            >
+                🔔 Notifications
+
+                <span
+                    class="notification-count"
+                    id="notificationCount"
+                    hidden
+                >0</span>
+            </button>
+
+            <div
+                class="notification-panel"
+                id="notificationPanel"
+                hidden
+            >
+
+                <div class="notification-panel-heading">
+
+                    <h2>Notifications</h2>
+
+                    <button
+                        class="mark-all-button"
+                        id="markAllReadButton"
+                        type="button"
+                    >
+                        Mark all as read
+                    </button>
+
+                </div>
+
+                <div id="notificationList">
+                    <p class="notification-empty">
+                        Loading notifications...
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</header>
+
+
+<main>
+
+    <p class="message" id="loadingMessage">
+        Loading member profile...
+    </p>
+
+    <div id="profilePage" hidden>
+
+        <section>
+
+            <div class="cover" id="coverPhoto"></div>
+
+            <div class="profile-heading">
+
+                <img
+                    src="https://placehold.co/200x200/e8eee6/32734b?text=User"
+                    alt="Member profile picture"
+                    class="avatar"
+                    id="profilePicture"
+                >
+
+                <div class="profile-heading-text">
+
+                    <h1 id="username"></h1>
+
+                    <p>RecipeNest member</p>
+
+                </div>
+
+            </div>
+
+            <div class="profile-content">
+
+                <p class="bio" id="bio">
+                    No bio added yet.
+                </p>
+
+                <div class="stats">
+
+                    <div class="stat">
+
+                        <strong id="recipeCount">0</strong>
+
+                        <span>Recipes shared</span>
+
+                    </div>
+
+                    <div class="stat">
+
+                        <strong id="memberSince">-</strong>
+
+                        <span>Member since</span>
+
+                    </div>
+
+                   <div class="stat">
+    <strong id="friendCount">0</strong>
+    <span>Friends</span>
+</div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section>
+
+            <div class="section-heading">
+
+                <h2 id="recipeHeading">Recipes shared</h2>
+
+            </div>
+
+            <div class="recipe-grid" id="recipeGrid"></div>
+
+            <p class="empty-state" id="emptyRecipes" hidden>
+                This member hasn't shared any recipes yet.
+            </p>
+
+        </section>
+
+    </div>
+
+</main>
+
+
+<script>
+
+    // ==========================================
+    // GENERAL FUNCTIONS
+    // ==========================================
+
+    function escapeHTML(value) {
+
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+
+        })[character]);
+
+    }
+
+
+    // ==========================================
+    // LOAD PUBLIC PROFILE
+    // ==========================================
+
+    async function loadPublicProfile() {
+
+        const loading = document.getElementById("loadingMessage");
+
+        const params = new URLSearchParams(window.location.search);
+
+        const userId = params.get("id");
+
+        if (!userId || !/^\d+$/.test(userId)) {
+
+            loading.textContent = "Invalid profile link.";
+
+            return;
+
+        }
+
+        try {
+
+            const response = await fetch(
+                `/api/users/${encodeURIComponent(userId)}`
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.message || "Could not load this profile."
+                );
+
+            }
+
+            displayProfile(data);
+
+            loading.hidden = true;
+
+            document.getElementById("profilePage").hidden = false;
+
+        } catch (error) {
+
+            loading.textContent =
+                error.message || "Something went wrong.";
+
+        }
+
+    }
+
+
+    // ==========================================
+    // DISPLAY PROFILE INFORMATION
+    // ==========================================
+
+    function displayProfile(data) {
+
+        const user = data.user;
+
+        document.title = `${user.username} | RecipeNest`;
+
+        document.getElementById("username").textContent =
+            user.username;
+
+        document.getElementById("bio").textContent =
+            user.bio || "No bio added yet.";
+
+        document.getElementById("recipeCount").textContent =
+            data.totalRecipes || 0;
+
+            document.getElementById("friendCount").textContent =
+    data.totalFriends ?? 0;
+
+        if (user.profile_picture) {
+
+            document.getElementById("profilePicture").src =
+                user.profile_picture;
+
+        }
+
+        if (user.cover_photo) {
+
+            document.getElementById("coverPhoto").style.backgroundImage =
+                `url("${encodeURI(user.cover_photo)}")`;
+
+        }
+
+        if (user.created_at) {
+
+            const date = new Date(user.created_at);
+
+            document.getElementById("memberSince").textContent =
+                date.toLocaleDateString("en", {
+                    month: "short",
+                    year: "numeric"
+                });
+
+        }
+
+        document.getElementById("recipeHeading").textContent =
+            `Recipes shared by ${user.username}`;
+
+        displayRecipes(data.recipes || []);
+
+    }
+
+
+    // ==========================================
+    // DISPLAY RECIPES
+    // ==========================================
+
+    function displayRecipes(recipes) {
+
+        const grid = document.getElementById("recipeGrid");
+
+        const empty = document.getElementById("emptyRecipes");
+
+        grid.innerHTML = "";
+
+        if (recipes.length === 0) {
+
+            empty.hidden = false;
+
+            return;
+
+        }
+
+        empty.hidden = true;
+
+        recipes.forEach(recipe => {
+
+            const card = document.createElement("article");
+
+            card.className = "recipe-card";
+
+            const image = recipe.image_path ||
+                "https://placehold.co/600x400/e8eee6/32734b?text=Recipe";
+
+            card.innerHTML = `
+
+                <a href="recipe.html?id=${encodeURIComponent(recipe.id)}">
+
+                    <img
+                        class="recipe-photo"
+                        src="${escapeHTML(image)}"
+                        alt="${escapeHTML(recipe.name)}"
+                    >
+
+                    <div class="recipe-card-content">
+
+                        <span class="recipe-category">
+                            ${escapeHTML(recipe.category)}
+                        </span>
+
+                        <h3>${escapeHTML(recipe.name)}</h3>
+
+                        <p class="recipe-time">
+                            ${escapeHTML(recipe.cooking_time)} minutes
+                        </p>
+
+                    </div>
+
+                </a>
+
+            `;
+
+            grid.appendChild(card);
+
+        });
+
+    }
+
+
+    // ==========================================
+    // NOTIFICATION ELEMENTS
+    // ==========================================
+
+    const notificationWrap =
+        document.getElementById("notificationWrap");
+
+    const notificationButton =
+        document.getElementById("notificationButton");
+
+    const notificationPanel =
+        document.getElementById("notificationPanel");
+
+    const notificationList =
+        document.getElementById("notificationList");
+
+    const notificationCount =
+        document.getElementById("notificationCount");
+
+    const markAllReadButton =
+        document.getElementById("markAllReadButton");
+
+
+    // ==========================================
+    // FORMAT NOTIFICATION DATE
+    // ==========================================
+
+    function formatNotificationDate(value) {
+
+        if (!value) return "";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) return "";
+
+        return date.toLocaleString();
+
+    }
+
+
+    // ==========================================
+    // LOAD NOTIFICATIONS
+    // ==========================================
+
+    async function loadNotifications() {
+
+        try {
+
+            const response = await fetch("/api/notifications");
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.message || "Could not load notifications."
+                );
+
+            }
+
+            const notifications = Array.isArray(data.notifications)
+                ? data.notifications
+                : [];
+
+            const unread = Number(data.unreadCount || 0);
+
+            notificationCount.textContent =
+                unread > 99 ? "99+" : unread;
+
+            notificationCount.hidden = unread < 1;
+
+            notificationList.innerHTML = "";
+
+            if (notifications.length === 0) {
+
+                notificationList.innerHTML = `
+                    <p class="notification-empty">
+                        You have no notifications yet.
+                    </p>
+                `;
+
+                return;
+
+            }
+
+            notifications.forEach(item => {
+
+                const button = document.createElement("button");
+
+                button.type = "button";
+
+                button.className = "notification-item" +
+                    (Number(item.is_read) === 0 ? " unread" : "");
+
+                const actor = document.createElement("strong");
+
+                actor.textContent =
+                    item.actor_username || "Someone";
+
+                const message = document.createElement("span");
+
+                message.textContent =
+                    " " + (item.message || "interacted with you.");
+
+                const time = document.createElement("span");
+
+                time.className = "notification-time";
+
+                time.textContent =
+                    formatNotificationDate(item.created_at);
+
+                button.append(actor, message, time);
+
+                button.addEventListener("click", async () => {
+
+                    if (Number(item.is_read) === 0) {
+
+                        try {
+
+                            await fetch(
+                                `/api/notifications/${encodeURIComponent(item.id)}/read`,
+                                { method: "PATCH" }
+                            );
+
+                        } catch (error) {
+
+                            console.error(
+                                "Could not mark notification as read:",
+                                error
+                            );
+
+                        }
+
+                    }
+
+                    window.location.href =
+                        safeNotificationLink(item.link);
+
+                });
+
+                notificationList.appendChild(button);
+
+            });
+
+        } catch (error) {
+
+            notificationList.innerHTML = "";
+
+            const message = document.createElement("p");
+
+            message.className = "notification-empty";
+
+            message.textContent =
+                error.message || "Notifications could not be loaded.";
+
+            notificationList.appendChild(message);
+
+        }
+
+    }
+
+
+    // ==========================================
+    // SAFELY HANDLE NOTIFICATION LINKS
+    // ==========================================
+
+    function safeNotificationLink(link) {
+
+        if (!link) return "index.html";
+
+        try {
+
+            const url = new URL(link, window.location.origin);
+
+            if (url.origin !== window.location.origin) {
+
+                return "index.html";
+
+            }
+
+            return url.pathname + url.search + url.hash;
+
+        } catch {
+
+            return "index.html";
+
+        }
+
+    }
+
+
+    // ==========================================
+    // CHECK IF USER IS LOGGED IN
+    // ==========================================
+
+    async function setupNotifications() {
+
+        try {
+
+            const response = await fetch("/api/auth/me");
+
+            if (!response.ok) {
+
+                return;
+
+            }
+
+            const currentUser = await response.json();
+
+            if (!currentUser || !currentUser.id) {
+
+                return;
+
+            }
+
+            notificationWrap.hidden = false;
+
+            await loadNotifications();
+
+        } catch (error) {
+
+            console.error(
+                "Could not check login status:",
+                error
+            );
+
+        }
+
+    }
+
+
+    // ==========================================
+    // OPEN AND CLOSE NOTIFICATION PANEL
+    // ==========================================
+
+    notificationButton.addEventListener("click", async () => {
+
+        const opening = notificationPanel.hidden;
+
+        notificationPanel.hidden = !opening;
+
+        notificationButton.setAttribute(
+            "aria-expanded",
+            String(opening)
+        );
+
+        if (opening) {
+
+            await loadNotifications();
+
+        }
+
+    });
+
+
+    // ==========================================
+    // MARK ALL NOTIFICATIONS AS READ
+    // ==========================================
+
+    markAllReadButton.addEventListener("click", async () => {
+
+        try {
+
+            const response = await fetch(
+                "/api/notifications/read-all",
+                {
+                    method: "PATCH"
+                }
+            );
+
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.message || "Could not update notifications."
+                );
+
+            }
+
+            await loadNotifications();
+
+        } catch (error) {
+
+            alert(
+                error.message || "Could not mark notifications as read."
+            );
+
+        }
+
+    });
+
+
+    // ==========================================
+    // CLOSE PANEL WHEN CLICKING OUTSIDE
+    // ==========================================
+
+    document.addEventListener("click", event => {
+
+        if (!notificationWrap.contains(event.target)) {
+
+            notificationPanel.hidden = true;
+
+            notificationButton.setAttribute(
+                "aria-expanded",
+                "false"
+            );
+
+        }
+
+    });
+
+
+    // ==========================================
+    // START PAGE
+    // ==========================================
+
+    loadPublicProfile();
+
+    setupNotifications();
+
+</script>
+<script src="navbar.js" defer></script>
+</body>
+</html>

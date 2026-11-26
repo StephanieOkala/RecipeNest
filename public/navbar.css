@@ -1,0 +1,437 @@
+/* RECIPE NEST SHARED NAVBAR */
+
+.rn-header {
+    position: sticky;
+    top: 0;
+    z-index: 5000;
+    width: 100%;
+    min-height: 76px;
+    padding: 15px 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    background: var(--rn-header-bg, #fffdf8);
+    border-bottom: 1px solid var(--rn-border, #eee9df);
+}
+
+.rn-logo {
+    color: #32734b;
+    font-size: 27px;
+    font-weight: bold;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.rn-nav {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.rn-nav a,
+.rn-account a {
+    color: var(--rn-text, #29291f);
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.rn-nav a:hover,
+.rn-account a:hover {
+    color: #32734b;
+}
+
+.rn-actions {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.rn-account {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.rn-account button,
+.rn-mobile-account button {
+    padding: 8px 12px;
+    background: transparent;
+    border: 1px solid #32734b;
+    color: #32734b;
+    cursor: pointer;
+}
+
+.rn-icon-button,
+.rn-menu-button {
+    position: relative;
+    border: 0;
+    background: transparent;
+    color: var(--rn-text, #29291f);
+    padding: 8px;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.rn-menu-button {
+    display: none;
+    font-size: 25px;
+}
+
+.rn-notification-wrap {
+    position: relative;
+}
+
+.rn-notification-count {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: 17px;
+    height: 17px;
+    padding: 1px 4px;
+    border-radius: 20px;
+    background: #d93025;
+    color: white;
+    font-size: 10px;
+    text-align: center;
+}
+
+.rn-notification-panel {
+    position: absolute;
+    top: 48px;
+    right: 0;
+    width: 340px;
+    max-height: 420px;
+    overflow-y: auto;
+    background: var(--rn-card-bg, white);
+    color: var(--rn-text, #29291f);
+    border: 1px solid var(--rn-border, #eee9df);
+    box-shadow: 0 8px 25px rgba(0,0,0,.12);
+    border-radius: 8px;
+}
+
+.rn-panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 15px;
+    border-bottom: 1px solid var(--rn-border, #eee9df);
+}
+
+.rn-panel-heading button {
+    border: none;
+    background: transparent;
+    color: #32734b;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.rn-notification-item {
+    display: block;
+    width: 100%;
+    padding: 13px 15px;
+    text-align: left;
+    background: transparent;
+    color: var(--rn-text, #29291f);
+    border: none;
+    border-bottom: 1px solid var(--rn-border, #eee9df);
+    cursor: pointer;
+}
+
+.rn-notification-item.unread {
+    background: rgba(50,115,75,.09);
+}
+
+.rn-notification-time {
+    display: block;
+    margin-top: 5px;
+    color: #888;
+    font-size: 11px;
+}
+
+.rn-empty {
+    padding: 20px;
+    text-align: center;
+    color: #888;
+    font-size: 13px;
+}
+
+.rn-mobile-account {
+    display: none;
+}
+
+/* MOBILE ONLY: HAMBURGER */
+@media (max-width: 750px) {
+    .rn-header {
+        min-height: 65px;
+        padding: 12px 5%;
+        gap: 10px;
+    }
+
+    .rn-logo {
+        font-size: 23px;
+    }
+
+    .rn-actions {
+        margin-left: auto;
+        gap: 7px;
+    }
+
+    .rn-menu-button {
+        display: block;
+    }
+
+    .rn-nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        padding: 18px 5%;
+        background: var(--rn-header-bg, #fffdf8);
+        border-bottom: 1px solid var(--rn-border, #eee9df);
+        box-shadow: 0 8px 15px rgba(0,0,0,.08);
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+    }
+
+    .rn-nav.open {
+        display: flex;
+    }
+
+    .rn-mobile-account {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-top: 10px;
+    }
+
+    .rn-account {
+        display: none;
+    }
+
+    .rn-notification-panel {
+        position: fixed;
+        top: 65px;
+        right: 10px;
+        width: min(340px, calc(100vw - 20px));
+    }
+}
+
+@media (min-width: 751px) {
+    .rn-nav {
+        display: flex !important;
+    }
+
+    .rn-menu-button {
+        display: none !important;
+    }
+}
+
+/* RECIPE NEST THEME SETTINGS */
+
+:root {
+    --rn-page-bg: #fffdf8;
+    --rn-header-bg: #fffdf8;
+    --rn-card-bg: #ffffff;
+    --rn-text: #29291f;
+    --rn-border: #eee9df;
+}
+
+html[data-theme="dark"] {
+    --rn-page-bg: #171a18;
+    --rn-header-bg: #202522;
+    --rn-card-bg: #252c28;
+    --rn-text: #f2f2ed;
+    --rn-border: #39423c;
+}
+
+html[data-theme="dark"] body {
+    background: var(--rn-page-bg) !important;
+    color: var(--rn-text) !important;
+}
+
+html[data-theme="dark"] body > header:not(.rn-header) {
+    display: none !important;
+}
+
+html[data-theme="dark"] section,
+html[data-theme="dark"] article,
+html[data-theme="dark"] .recipe-card,
+html[data-theme="dark"] .profile-content,
+html[data-theme="dark"] .comment,
+html[data-theme="dark"] .reply,
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+    background-color: var(--rn-card-bg);
+    color: var(--rn-text);
+    border-color: var(--rn-border);
+}
+
+html[data-theme="dark"] p,
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] label,
+html[data-theme="dark"] span {
+    color: inherit;
+}
+
+
+/* ==============================
+   DARK MODE: HOMEPAGE FOOTER
+============================== */
+
+html[data-theme="dark"] footer {
+    background-color: #202522 !important;
+    color: #f2f2ed !important;
+    border-color: #39423c !important;
+}
+
+html[data-theme="dark"] footer p,
+html[data-theme="dark"] footer h1,
+html[data-theme="dark"] footer h2,
+html[data-theme="dark"] footer h3,
+html[data-theme="dark"] footer span,
+html[data-theme="dark"] footer a,
+html[data-theme="dark"] footer li {
+    color: #f2f2ed !important;
+}
+
+/* ==============================
+   DARK MODE: ADD RECIPE FORM
+============================== */
+
+html[data-theme="dark"] form,
+html[data-theme="dark"] form label,
+html[data-theme="dark"] form input,
+html[data-theme="dark"] form textarea,
+html[data-theme="dark"] form select {
+    color: #f2f2ed !important;
+}
+
+html[data-theme="dark"] form input,
+html[data-theme="dark"] form textarea,
+html[data-theme="dark"] form select {
+    background-color: #252c28 !important;
+    border: 1px solid #505b53 !important;
+}
+
+html[data-theme="dark"] form input::placeholder,
+html[data-theme="dark"] form textarea::placeholder {
+    color: #b9c1ba !important;
+    opacity: 1;
+}
+
+html[data-theme="dark"] form option {
+    background-color: #252c28;
+    color: #f2f2ed;
+}
+
+html[data-theme="dark"] form button {
+    color: #ffffff !important;
+}
+
+/* FIX ALL TEXT INSIDE ADD RECIPE FORM IN DARK MODE */
+
+html[data-theme="dark"] form,
+html[data-theme="dark"] form * {
+    color: #f2f2ed !important;
+}
+
+/* Keep input text visible */
+html[data-theme="dark"] form input,
+html[data-theme="dark"] form textarea,
+html[data-theme="dark"] form select {
+    color: #ffffff !important;
+    background-color: #252c28 !important;
+}
+
+/* Placeholder text */
+html[data-theme="dark"] form input::placeholder,
+html[data-theme="dark"] form textarea::placeholder {
+    color: #b9c1ba !important;
+}
+
+/* File upload text */
+html[data-theme="dark"] form input[type="file"] {
+    color: #f2f2ed !important;
+}
+
+/* Buttons */
+html[data-theme="dark"] form button {
+    color: #ffffff !important;
+}
+
+
+/* RECIPE FORM — DARK MODE FIX */
+
+html[data-theme="dark"] .share-section {
+    background: #202522 !important;
+    color: #f2f2ed !important;
+}
+
+html[data-theme="dark"] .share-section h2,
+html[data-theme="dark"] .share-section p,
+html[data-theme="dark"] #recipeForm p,
+html[data-theme="dark"] #recipeForm label,
+html[data-theme="dark"] #shareAccessMessage {
+    color: #f2f2ed !important;
+}
+
+html[data-theme="dark"] #recipeForm input,
+html[data-theme="dark"] #recipeForm textarea,
+html[data-theme="dark"] #recipeForm select {
+    background: #303833 !important;
+    color: #ffffff !important;
+    border: 1px solid #68746b !important;
+}
+
+html[data-theme="dark"] #recipeForm input::placeholder,
+html[data-theme="dark"] #recipeForm textarea::placeholder {
+    color: #c2cbc4 !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="dark"] #recipeForm select option {
+    background: #303833 !important;
+    color: #ffffff !important;
+}
+
+
+/* MOBILE LOGIN AND REGISTER LINKS */
+
+.rn-mobile-account {
+    display: none;
+}
+
+.rn-mobile-account a {
+    display: inline-block;
+    color: var(--rn-text, #29291f);
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.rn-mobile-account a:hover {
+    color: #32734b;
+}
+
+@media (max-width: 750px) {
+    .rn-mobile-account {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+        width: 100%;
+        padding-top: 15px;
+        margin-top: 5px;
+        border-top: 1px solid var(--rn-border, #eee9df);
+    }
+
+    .rn-mobile-account button {
+        width: fit-content;
+    }
+}

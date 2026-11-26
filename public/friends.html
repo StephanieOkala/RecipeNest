@@ -1,0 +1,918 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Friends | RecipeNest</title>
+
+    <link rel="stylesheet" href="navbar.css">
+    <script src="theme.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #fffdf8;
+            color: #29291f;
+            line-height: 1.6;
+        }
+
+        .friends-container {
+            max-width: 1050px;
+            margin: 55px auto 90px;
+            padding: 0 24px;
+        }
+
+        .friends-intro {
+            margin-bottom: 30px;
+        }
+
+        .eyebrow {
+            color: #32734b;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .friends-intro h1 {
+            font-size: 34px;
+            margin-bottom: 8px;
+        }
+
+        .friends-intro p {
+            color: #77776d;
+            font-size: 15px;
+            max-width: 600px;
+        }
+
+        .friends-tabs {
+            display: flex;
+            gap: 25px;
+            border-bottom: 1px solid #e8e2d8;
+            margin-bottom: 28px;
+            overflow-x: auto;
+        }
+
+        .tab-button {
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 13px 2px;
+            color: #77776d;
+            font-size: 14px;
+            font-weight: bold;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .tab-button.active {
+            color: #32734b;
+            border-bottom-color: #32734b;
+        }
+
+        .tab-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 21px;
+            height: 21px;
+            padding: 0 6px;
+            margin-left: 5px;
+            border-radius: 20px;
+            background: #edf3e9;
+            color: #32734b;
+            font-size: 11px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-heading h2 {
+            font-size: 21px;
+        }
+
+        .section-heading p {
+            color: #88877e;
+            font-size: 12px;
+        }
+
+        .people-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .person-card {
+            background: white;
+            border: 1px solid #eee9df;
+            border-radius: 9px;
+            padding: 21px;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .person-top {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 15px;
+        }
+
+        .person-avatar {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #e8eee6;
+            flex-shrink: 0;
+        }
+
+        .person-details {
+            min-width: 0;
+        }
+
+        .person-details h3 {
+            font-size: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .person-details span {
+            font-size: 12px;
+            color: #88877e;
+        }
+
+        .person-bio {
+            font-size: 13px;
+            color: #62685e;
+            margin-bottom: 17px;
+            min-height: 40px;
+            overflow-wrap: anywhere;
+        }
+
+        .person-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .person-actions a,
+        .action-button {
+            flex: 1;
+            min-height: 38px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 8px 11px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            text-align: center;
+            font-family: inherit;
+        }
+
+        .profile-link {
+            background: #f0f5ed;
+            color: #32734b;
+            border: 1px solid #e0eadc;
+        }
+
+        .accept-button {
+            background: #32734b;
+            color: white;
+            border: 1px solid #32734b;
+        }
+
+        .accept-button:hover {
+            background: #285d3c;
+        }
+
+        .decline-button,
+        .remove-button {
+            background: white;
+            color: #a14b43;
+            border: 1px solid #eadbd7;
+        }
+
+        .decline-button:hover,
+        .remove-button:hover {
+            background: #fff5f2;
+        }
+
+        .action-button:disabled {
+            opacity: .6;
+            cursor: default;
+        }
+
+        .empty-state {
+            padding: 65px 15px;
+            text-align: center;
+            color: #77776d;
+            grid-column: 1 / -1;
+        }
+
+        .empty-state h3 {
+            color: #29291f;
+            font-size: 19px;
+            margin-bottom: 7px;
+        }
+
+        .empty-state p {
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        .discover-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #32734b;
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .page-message {
+            padding: 30px 0;
+            color: #77776d;
+            font-size: 14px;
+        }
+
+        .page-message.error {
+            color: #b33d3d;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* DARK MODE */
+
+        [data-theme="dark"] body {
+            background: #171b18;
+            color: #f0f0e9;
+        }
+
+        [data-theme="dark"] .friends-intro p,
+        [data-theme="dark"] .person-bio,
+        [data-theme="dark"] .person-details span,
+        [data-theme="dark"] .section-heading p {
+            color: #b4b9b1;
+        }
+
+        [data-theme="dark"] .friends-tabs {
+            border-color: #354137;
+        }
+
+        [data-theme="dark"] .tab-button {
+            color: #b4b9b1;
+        }
+
+        [data-theme="dark"] .tab-button.active {
+            color: #a9d5b2;
+            border-bottom-color: #70aa7d;
+        }
+
+        [data-theme="dark"] .tab-count {
+            background: #29392d;
+            color: #a9d5b2;
+        }
+
+        [data-theme="dark"] .person-card {
+            background: #202720;
+            border-color: #354137;
+        }
+
+        [data-theme="dark"] .profile-link {
+            background: #29392d;
+            border-color: #3b5741;
+            color: #a9d5b2;
+        }
+
+        [data-theme="dark"] .decline-button,
+        [data-theme="dark"] .remove-button {
+            background: #292421;
+            border-color: #59413c;
+            color: #e4aaa0;
+        }
+
+        [data-theme="dark"] .empty-state h3 {
+            color: #f0f0e9;
+        }
+
+        [data-theme="dark"] .empty-state,
+        [data-theme="dark"] .page-message {
+            color: #b4b9b1;
+        }
+
+        @media (max-width: 800px) {
+            .people-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 550px) {
+            .friends-container {
+                margin-top: 35px;
+                padding: 0 17px;
+            }
+
+            .friends-intro h1 {
+                font-size: 27px;
+            }
+
+            .friends-tabs {
+                gap: 18px;
+            }
+
+            .people-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .person-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="friends-container">
+
+    <section class="friends-intro">
+        <p class="eyebrow">Your RecipeNest community</p>
+        <h1>My Friends</h1>
+        <p>
+            Connect with other food lovers, keep up with their recipes
+            and grow your RecipeNest community.
+        </p>
+    </section>
+
+    <nav class="friends-tabs" aria-label="Friends sections">
+
+        <button class="tab-button active" data-tab="requests">
+            Friend requests
+            <span class="tab-count" id="requestCount">0</span>
+        </button>
+
+        <button class="tab-button" data-tab="sent">
+            Sent requests
+            <span class="tab-count" id="sentCount">0</span>
+        </button>
+
+        <button class="tab-button" data-tab="friends">
+            My friends
+            <span class="tab-count" id="friendsCount">0</span>
+        </button>
+
+    </nav>
+
+    <section id="requestsSection" class="tab-section">
+
+        <div class="section-heading">
+            <h2>Friend requests</h2>
+            <p>People who want to connect with you</p>
+        </div>
+
+        <div id="requestsGrid" class="people-grid"></div>
+
+    </section>
+
+    <section id="sentSection" class="tab-section hidden">
+
+        <div class="section-heading">
+            <h2>Sent requests</h2>
+            <p>Requests you've sent to other creators</p>
+        </div>
+
+        <div id="sentGrid" class="people-grid"></div>
+
+    </section>
+
+    <section id="friendsSection" class="tab-section hidden">
+
+        <div class="section-heading">
+            <h2>My friends</h2>
+            <p>Your RecipeNest connections</p>
+        </div>
+
+        <div id="friendsGrid" class="people-grid"></div>
+
+    </section>
+
+    <div id="pageMessage" class="page-message">
+        Loading your community...
+    </div>
+
+</main>
+
+
+<script>
+    const requestsGrid = document.getElementById("requestsGrid");
+    const sentGrid = document.getElementById("sentGrid");
+    const friendsGrid = document.getElementById("friendsGrid");
+    const pageMessage = document.getElementById("pageMessage");
+
+    const requestCount = document.getElementById("requestCount");
+    const sentCount = document.getElementById("sentCount");
+    const friendsCount = document.getElementById("friendsCount");
+
+    const tabButtons = document.querySelectorAll(".tab-button");
+
+    const sections = {
+        requests: document.getElementById("requestsSection"),
+        sent: document.getElementById("sentSection"),
+        friends: document.getElementById("friendsSection")
+    };
+
+    let currentTab = "requests";
+
+
+    // SAFE TEXT DISPLAY
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
+
+
+    // NORMALISE API RESPONSE
+
+    function getItems(data, possibleKeys) {
+        if (Array.isArray(data)) return data;
+
+        for (const key of possibleKeys) {
+            if (Array.isArray(data?.[key])) {
+                return data[key];
+            }
+        }
+
+        return [];
+    }
+
+
+    // GET USER INFORMATION FROM A RESPONSE ROW
+
+    function getPerson(row) {
+        return {
+            id: row.user_id ?? row.friend_id ?? row.id,
+            username: row.username ?? row.name ?? "RecipeNest member",
+            bio: row.bio ?? "",
+            profile_picture: row.profile_picture ?? row.avatar ?? ""
+        };
+    }
+
+
+    // GET PROFILE LINK
+
+    function profileLink(userId) {
+        return `user-profile.html?id=${encodeURIComponent(userId)}`;
+    }
+
+
+    // SHOW EMPTY STATE
+
+    function showEmpty(grid, heading, message, showDiscover = false) {
+        grid.innerHTML = `
+            <div class="empty-state">
+                <h3>${escapeHTML(heading)}</h3>
+                <p>${escapeHTML(message)}</p>
+
+                ${showDiscover ? `
+                    <a href="creators.html" class="discover-link">
+                        Find creators
+                    </a>
+                ` : ""}
+            </div>
+        `;
+    }
+
+
+    // CREATE A PERSON CARD
+
+    function createPersonCard(person, options = {}) {
+        const card = document.createElement("article");
+        card.className = "person-card";
+
+        const avatar = person.profile_picture ||
+            "https://placehold.co/120x120/e8eee6/32734b?text=User";
+
+        const username = escapeHTML(person.username);
+        const bio = escapeHTML(
+            person.bio || "This creator hasn't added a bio yet."
+        );
+
+        const image = escapeHTML(avatar);
+        const link = profileLink(person.id);
+
+        let buttons = `
+            <a class="profile-link" href="${link}">
+                View profile
+            </a>
+        `;
+
+        if (options.type === "request") {
+            buttons += `
+                <button class="action-button accept-button" data-action="accept">
+                    Accept
+                </button>
+
+                <button class="action-button decline-button" data-action="decline">
+                    Decline
+                </button>
+            `;
+        }
+
+        if (options.type === "friend") {
+            buttons += `
+                <button class="action-button remove-button" data-action="remove">
+                    Remove friend
+                </button>
+            `;
+        }
+
+        card.innerHTML = `
+            <div class="person-top">
+                <img
+                    class="person-avatar"
+                    src="${image}"
+                    alt="${username}"
+                    onerror="this.src='https://placehold.co/120x120/e8eee6/32734b?text=User'"
+                >
+
+                <div class="person-details">
+                    <h3>${username}</h3>
+                    <span>RecipeNest member</span>
+                </div>
+            </div>
+
+            <p class="person-bio">${bio}</p>
+
+            <div class="person-actions">
+                ${buttons}
+            </div>
+        `;
+
+        card.querySelectorAll("[data-action]").forEach(button => {
+            button.addEventListener("click", async () => {
+                const action = button.dataset.action;
+
+                if (action === "accept") {
+                    await handleRequest(
+                        options.requestId,
+                        "accept",
+                        button
+                    );
+                }
+
+                if (action === "decline") {
+                    await handleRequest(
+                        options.requestId,
+                        "decline",
+                        button
+                    );
+                }
+
+                if (action === "remove") {
+                    await removeFriend(person.id, button);
+                }
+            });
+        });
+
+        return card;
+    }
+
+
+    // LOAD FRIEND REQUESTS
+
+    async function loadRequests() {
+        const response = await fetch("/api/friends/requests");
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Could not load friend requests.");
+        }
+
+        const requests = getItems(data, [
+            "requests",
+            "friend_requests",
+            "results"
+        ]);
+
+        requestCount.textContent = requests.length;
+        requestsGrid.innerHTML = "";
+
+        if (!requests.length) {
+            showEmpty(
+                requestsGrid,
+                "No friend requests yet",
+                "When someone sends you a friend request, it will appear here.",
+                true
+            );
+            return;
+        }
+
+        requests.forEach(row => {
+            const person = getPerson(row);
+
+            const requestId =
+                row.request_id ?? row.friend_request_id ?? row.id;
+
+            requestsGrid.appendChild(
+                createPersonCard(person, {
+                    type: "request",
+                    requestId
+                })
+            );
+        });
+    }
+
+
+    // LOAD SENT REQUESTS
+
+    async function loadSentRequests() {
+        const response = await fetch("/api/friends/sent");
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Could not load sent requests.");
+        }
+
+        const requests = getItems(data, [
+            "requests",
+            "sent",
+            "results"
+        ]);
+
+        sentCount.textContent = requests.length;
+        sentGrid.innerHTML = "";
+
+        if (!requests.length) {
+            showEmpty(
+                sentGrid,
+                "No sent requests",
+                "Friend requests you send will appear here.",
+                true
+            );
+            return;
+        }
+
+        requests.forEach(row => {
+            const person = getPerson(row);
+
+            sentGrid.appendChild(
+                createPersonCard(person)
+            );
+        });
+    }
+
+
+    // LOAD ACCEPTED FRIENDS
+
+    async function loadFriends() {
+        const response = await fetch("/api/friends");
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Could not load your friends.");
+        }
+
+        const friends = getItems(data, [
+            "friends",
+            "results"
+        ]);
+
+        friendsCount.textContent = friends.length;
+        friendsGrid.innerHTML = "";
+
+        if (!friends.length) {
+            showEmpty(
+                friendsGrid,
+                "Your community starts here",
+                "Discover other creators and connect with people who love food.",
+                true
+            );
+            return;
+        }
+
+        friends.forEach(row => {
+            const person = getPerson(row);
+
+            friendsGrid.appendChild(
+                createPersonCard(person, {
+                    type: "friend"
+                })
+            );
+        });
+    }
+
+
+    // ACCEPT OR DECLINE A REQUEST
+
+    async function handleRequest(requestId, action, button) {
+        if (!requestId) {
+            alert("Could not identify this friend request. Please refresh.");
+            return;
+        }
+
+        const originalText = button.textContent;
+
+        button.disabled = true;
+        button.textContent = action === "accept"
+            ? "Accepting..."
+            : "Declining...";
+
+        try {
+            const response = await fetch(
+                `/api/friends/requests/${encodeURIComponent(requestId)}/${action}`,
+                { method: "POST" }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || `Could not ${action} this request.`
+                );
+            }
+
+            await loadRequests();
+            await loadSentRequests();
+            await loadFriends();
+
+        } catch (error) {
+            alert(error.message);
+            button.disabled = false;
+            button.textContent = originalText;
+        }
+    }
+
+
+    // REMOVE A FRIEND
+
+    async function removeFriend(userId, button) {
+        const confirmed = confirm(
+            "Are you sure you want to remove this person from your friends?"
+        );
+
+        if (!confirmed) return;
+
+        button.disabled = true;
+        button.textContent = "Removing...";
+
+        try {
+            const response = await fetch(
+                `/api/friends/${encodeURIComponent(userId)}`,
+                { method: "DELETE" }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || "Could not remove this friend."
+                );
+            }
+
+            await loadFriends();
+
+        } catch (error) {
+            alert(error.message);
+            button.disabled = false;
+            button.textContent = "Remove friend";
+        }
+    }
+
+
+    // SWITCH TABS
+
+    function switchTab(tab) {
+        if (!sections[tab]) tab = "requests";
+
+        currentTab = tab;
+
+        tabButtons.forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.tab === tab
+            );
+        });
+
+        Object.entries(sections).forEach(([name, section]) => {
+            section.classList.toggle("hidden", name !== tab);
+        });
+
+        const url = new URL(window.location.href);
+        url.searchParams.set("tab", tab);
+
+        window.history.replaceState({}, "", url);
+
+        pageMessage.className = "page-message";
+        pageMessage.textContent = "";
+
+        if (tab === "requests") {
+            loadRequests().catch(showError);
+        }
+
+        if (tab === "sent") {
+            loadSentRequests().catch(showError);
+        }
+
+        if (tab === "friends") {
+            loadFriends().catch(showError);
+        }
+    }
+
+
+    // SHOW ERRORS
+
+    function showError(error) {
+        pageMessage.className = "page-message error";
+        pageMessage.textContent = error.message ||
+            "Something went wrong while loading your friends.";
+    }
+
+
+    // CHECK LOGIN AND START PAGE
+
+    async function initialisePage() {
+        try {
+            const response = await fetch("/api/auth/me");
+
+            if (!response.ok) {
+                pageMessage.textContent =
+                    "Please log in to view your friends.";
+
+                return;
+            }
+
+            const url = new URL(window.location.href);
+            const requestedTab = url.searchParams.get("tab");
+
+            const startingTab = [
+                "requests",
+                "sent",
+                "friends"
+            ].includes(requestedTab)
+                ? requestedTab
+                : "requests";
+
+            pageMessage.textContent = "";
+
+            switchTab(startingTab);
+
+            // Load the counts for all three sections.
+            await Promise.all([
+                loadRequests(),
+                loadSentRequests(),
+                loadFriends()
+            ]);
+
+        } catch (error) {
+            showError(error);
+        }
+    }
+
+
+    // TAB BUTTON EVENTS
+
+    tabButtons.forEach(button => {
+        button.addEventListener("click", () => {
+            switchTab(button.dataset.tab);
+        });
+    });
+
+
+    initialisePage();
+</script>
+
+<script src="navbar.js" defer></script>
+
+</body>
+</html>

@@ -1,0 +1,655 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Find Creators | RecipeNest</title>
+
+    <link rel="stylesheet" href="navbar.css">
+    <script src="theme.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #fffdf8;
+            color: #29291f;
+            line-height: 1.6;
+        }
+
+        .creators-container {
+            max-width: 1050px;
+            margin: 55px auto 90px;
+            padding: 0 24px;
+        }
+
+        .creators-intro {
+            margin-bottom: 30px;
+        }
+
+        .creators-intro .eyebrow {
+            color: #32734b;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .creators-intro h1 {
+            font-size: 34px;
+            margin-bottom: 8px;
+        }
+
+        .creators-intro p {
+            color: #77776d;
+            font-size: 15px;
+            max-width: 600px;
+        }
+
+        .search-area {
+            display: flex;
+            gap: 12px;
+            max-width: 650px;
+            margin-bottom: 35px;
+        }
+
+        .search-input-wrap {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-input-wrap span {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 17px;
+            color: #77776d;
+        }
+
+        #creatorSearch {
+            width: 100%;
+            height: 50px;
+            padding: 0 15px 0 45px;
+            border: 1px solid #e8e2d8;
+            border-radius: 7px;
+            background: white;
+            color: #29291f;
+            font-size: 14px;
+            outline: none;
+        }
+
+        #creatorSearch:focus {
+            border-color: #32734b;
+        }
+
+        #searchButton {
+            padding: 0 24px;
+            border: none;
+            border-radius: 7px;
+            background: #32734b;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #searchButton:hover {
+            background: #285d3c;
+        }
+
+        .results-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .results-heading h2 {
+            font-size: 21px;
+        }
+
+        #resultCount {
+            color: #88877e;
+            font-size: 13px;
+        }
+
+        .creator-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 25px;
+        }
+
+        .creator-card {
+            background: white;
+            border: 1px solid #eee9df;
+            border-radius: 9px;
+            padding: 23px;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .creator-top {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 16px;
+        }
+
+        .creator-avatar {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #e8eee6;
+            flex-shrink: 0;
+        }
+
+        .creator-identity {
+            min-width: 0;
+        }
+
+        .creator-identity h3 {
+            font-size: 16px;
+            overflow-wrap: anywhere;
+        }
+
+        .creator-identity span {
+            font-size: 12px;
+            color: #88877e;
+        }
+
+        .creator-bio {
+            color: #62685e;
+            font-size: 13px;
+            min-height: 42px;
+            margin-bottom: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .creator-friends {
+            color: #77776d;
+            font-size: 12px;
+            margin-bottom: 18px;
+        }
+
+        .creator-actions {
+            display: flex;
+            gap: 9px;
+            margin-top: auto;
+        }
+
+        .creator-actions a,
+        .friend-button {
+            flex: 1;
+            min-height: 39px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .view-profile {
+            background: #f0f5ed;
+            color: #32734b;
+            border: 1px solid #e0eadc;
+        }
+
+        .friend-button {
+            background: #32734b;
+            color: white;
+            border: 1px solid #32734b;
+        }
+
+        .friend-button:hover {
+            background: #285d3c;
+        }
+
+        .friend-button:disabled {
+            opacity: .7;
+            cursor: default;
+        }
+
+        .empty-state {
+            padding: 65px 15px;
+            text-align: center;
+            color: #77776d;
+            grid-column: 1 / -1;
+        }
+
+        .empty-state h3 {
+            color: #29291f;
+            font-size: 19px;
+            margin-bottom: 7px;
+        }
+
+        .empty-state p {
+            font-size: 13px;
+        }
+
+        .page-message {
+            padding: 25px 0;
+            color: #77776d;
+            font-size: 14px;
+        }
+
+        .page-message.error {
+            color: #b33d3d;
+        }
+
+        /* DARK MODE */
+
+        [data-theme="dark"] body {
+            background: #171b18;
+            color: #f0f0e9;
+        }
+
+        [data-theme="dark"] .creators-intro p,
+        [data-theme="dark"] .creator-bio,
+        [data-theme="dark"] .creator-friends,
+        [data-theme="dark"] #resultCount {
+            color: #b4b9b1;
+        }
+
+        [data-theme="dark"] .creator-card {
+            background: #202720;
+            border-color: #354137;
+        }
+
+        [data-theme="dark"] #creatorSearch {
+            background: #202720;
+            color: #f0f0e9;
+            border-color: #354137;
+        }
+
+        [data-theme="dark"] .creator-identity span {
+            color: #aeb6ac;
+        }
+
+        [data-theme="dark"] .view-profile {
+            background: #29392d;
+            border-color: #3b5741;
+            color: #a9d5b2;
+        }
+
+        [data-theme="dark"] .empty-state h3 {
+            color: #f0f0e9;
+        }
+
+        [data-theme="dark"] .empty-state,
+        [data-theme="dark"] .page-message {
+            color: #b4b9b1;
+        }
+
+        @media (max-width: 800px) {
+            .creator-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 550px) {
+            .creators-container {
+                margin-top: 35px;
+                padding: 0 17px;
+            }
+
+            .creators-intro h1 {
+                font-size: 27px;
+            }
+
+            .search-area {
+                gap: 8px;
+            }
+
+            #searchButton {
+                padding: 0 15px;
+            }
+
+            .creator-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .creator-card {
+                padding: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="creators-container">
+
+    <section class="creators-intro">
+        <p class="eyebrow">The RecipeNest community</p>
+        <h1>Find your people.</h1>
+        <p>
+            Discover food lovers, home cooks and recipe creators.
+            Connect with people who share your passion for food.
+        </p>
+    </section>
+
+    <form class="search-area" id="creatorSearchForm">
+
+        <div class="search-input-wrap">
+            <span aria-hidden="true">⌕</span>
+
+            <input
+                type="search"
+                id="creatorSearch"
+                placeholder="Search by username..."
+                autocomplete="off"
+                minlength="2"
+                required
+            >
+        </div>
+
+        <button type="submit" id="searchButton">
+            Search
+        </button>
+
+    </form>
+
+    <section>
+
+        <div class="results-heading">
+            <h2>Discover creators</h2>
+            <span id="resultCount"></span>
+        </div>
+
+        <div id="pageMessage" class="page-message">
+            Search for a username to discover creators.
+        </div>
+
+        <div class="creator-grid" id="creatorGrid"></div>
+
+    </section>
+
+</main>
+
+
+<script>
+    const searchForm = document.getElementById("creatorSearchForm");
+    const searchInput = document.getElementById("creatorSearch");
+    const searchButton = document.getElementById("searchButton");
+    const creatorGrid = document.getElementById("creatorGrid");
+    const pageMessage = document.getElementById("pageMessage");
+    const resultCount = document.getElementById("resultCount");
+
+    let currentUserId = null;
+
+
+    // SAFE TEXT DISPLAY
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
+
+
+    // CHECK LOGIN
+
+    async function checkLogin() {
+        try {
+            const response = await fetch("/api/auth/me");
+
+            if (!response.ok) {
+                pageMessage.textContent =
+                    "Please log in to discover and connect with creators.";
+                return false;
+            }
+
+            const user = await response.json();
+            currentUserId = Number(user.id);
+
+            return true;
+
+        } catch (error) {
+            pageMessage.textContent =
+                "Could not verify your account. Please refresh the page.";
+            return false;
+        }
+    }
+
+
+    // FRIENDSHIP BUTTON LABEL
+
+    function friendshipButton(user) {
+        const status = String(user.friendship_status || "").toLowerCase();
+
+        if (["accepted", "friends", "friend"].includes(status)) {
+            return { label: "Friends", disabled: true };
+        }
+
+        if (["pending", "pending_sent", "sent"].includes(status)) {
+            return { label: "Request sent", disabled: true };
+        }
+
+        if (["pending_received", "received"].includes(status)) {
+            return { label: "Respond to request", disabled: true };
+        }
+
+        return { label: "Add friend", disabled: false };
+    }
+
+
+    // CREATE CREATOR CARD
+
+    function createCreatorCard(user) {
+        const card = document.createElement("article");
+        card.className = "creator-card";
+
+        const avatar = user.profile_picture ||
+            "https://placehold.co/120x120/e8eee6/32734b?text=User";
+
+        const profileLink =
+            `user-profile.html?id=${encodeURIComponent(user.id)}`;
+
+        const friendCount = Number(user.friend_count || 0);
+
+        const buttonInfo = friendshipButton(user);
+
+        card.innerHTML = `
+            <div class="creator-top">
+                <img
+                    class="creator-avatar"
+                    src="${escapeHTML(avatar)}"
+                    alt="${escapeHTML(user.username)}"
+                    onerror="this.src='https://placehold.co/120x120/e8eee6/32734b?text=User'"
+                >
+
+                <div class="creator-identity">
+                    <h3>${escapeHTML(user.username)}</h3>
+                    <span>RecipeNest member</span>
+                </div>
+            </div>
+
+            <p class="creator-bio">
+                ${escapeHTML(user.bio || "This creator hasn't added a bio yet.")}
+            </p>
+
+            <p class="creator-friends">
+                ${friendCount} ${friendCount === 1 ? "friend" : "friends"}
+            </p>
+
+            <div class="creator-actions">
+                <a class="view-profile" href="${profileLink}">
+                    View profile
+                </a>
+
+                <button
+                    class="friend-button"
+                    type="button"
+                    ${buttonInfo.disabled ? "disabled" : ""}
+                >
+                    ${buttonInfo.label}
+                </button>
+            </div>
+        `;
+
+        const friendButton = card.querySelector(".friend-button");
+
+        if (!buttonInfo.disabled) {
+            friendButton.addEventListener("click", () => {
+                sendFriendRequest(user.id, friendButton);
+            });
+        }
+
+        return card;
+    }
+
+
+    // SEARCH CREATORS
+
+    async function searchCreators(query) {
+        if (query.length < 2) {
+            pageMessage.hidden = false;
+            pageMessage.textContent =
+                "Enter at least two characters to search.";
+            creatorGrid.innerHTML = "";
+            resultCount.textContent = "";
+            return;
+        }
+
+        searchButton.disabled = true;
+        searchButton.textContent = "Searching...";
+        pageMessage.hidden = false;
+        pageMessage.textContent = "Looking for creators...";
+        creatorGrid.innerHTML = "";
+        resultCount.textContent = "";
+
+        try {
+            const response = await fetch(
+                `/api/users/search?q=${encodeURIComponent(query)}`
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || "Could not search for creators."
+                );
+            }
+
+            const users = Array.isArray(data)
+                ? data
+                : Array.isArray(data.users)
+                    ? data.users
+                    : Array.isArray(data.results)
+                        ? data.results
+                        : [];
+
+            creatorGrid.innerHTML = "";
+
+            if (users.length === 0) {
+                pageMessage.innerHTML = `
+                    <div class="empty-state">
+                        <h3>No creators found</h3>
+                        <p>Try searching with another username.</p>
+                    </div>
+                `;
+                resultCount.textContent = "0 results";
+                return;
+            }
+
+            pageMessage.hidden = true;
+            resultCount.textContent =
+                `${users.length} ${users.length === 1 ? "creator" : "creators"}`;
+
+            users.forEach(user => {
+                creatorGrid.appendChild(createCreatorCard(user));
+            });
+
+        } catch (error) {
+            pageMessage.className = "page-message error";
+            pageMessage.textContent = error.message;
+        } finally {
+            searchButton.disabled = false;
+            searchButton.textContent = "Search";
+        }
+    }
+
+
+    // SEND FRIEND REQUEST
+
+    async function sendFriendRequest(userId, button) {
+        button.disabled = true;
+        button.textContent = "Sending...";
+
+        try {
+            const response = await fetch(
+                `/api/friends/request/${encodeURIComponent(userId)}`,
+                { method: "POST" }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || "Could not send friend request."
+                );
+            }
+
+            button.textContent = "Request sent";
+
+        } catch (error) {
+            alert(error.message);
+            button.textContent = "Add friend";
+            button.disabled = false;
+        }
+    }
+
+
+    // SEARCH FORM
+
+    searchForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const query = searchInput.value.trim();
+
+        await searchCreators(query);
+    });
+
+
+    // INITIALISE PAGE
+
+    async function initialisePage() {
+        const loggedIn = await checkLogin();
+
+        if (!loggedIn) {
+            searchInput.disabled = true;
+            searchButton.disabled = true;
+            return;
+        }
+
+        searchInput.disabled = false;
+        searchButton.disabled = false;
+    }
+
+    initialisePage();
+</script>
+
+<script src="navbar.js" defer></script>
+
+</body>
+</html>

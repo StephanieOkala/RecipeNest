@@ -1,0 +1,70 @@
+<header class="rn-header">
+    <a class="rn-logo" href="index.html">RecipeNest.</a>
+
+    <nav class="rn-nav" id="rnNav">
+        <a href="index.html">Home</a>
+        <a href="index.html#recipes">Recipes</a>
+        <a href="add-recipe.html">Share a recipe</a>
+        <a href="reels.html">Reels</a>
+        <a href="favorites.html">Favourites</a>
+        <a href="creators.html" class="rn-search-link">
+            <span aria-hidden="true"></span> Find Creators
+        </a>
+        <a href="profile.html">My Profile</a>
+
+        <div class="rn-mobile-account" id="rnMobileAccount"></div>
+    </nav>
+
+    <div class="rn-actions">
+
+        <div class="rn-account" id="rnAccount">
+            <a href="login.html">Log in</a>
+            <a href="register.html">Create account</a>
+        </div>
+
+        <div class="rn-notification-wrap" id="rnNotificationWrap" hidden>
+            <button class="rn-icon-button"
+                    id="rnNotificationButton"
+                    type="button"
+                    aria-label="Notifications"
+                    aria-expanded="false">
+                🔔
+                <span class="rn-notification-count"
+                      id="rnNotificationCount"
+                      hidden>0</span>
+            </button>
+
+            <div class="rn-notification-panel"
+                 id="rnNotificationPanel"
+                 hidden>
+
+                <div class="rn-panel-heading">
+                    <strong>Notifications</strong>
+                    <button id="rnMarkAllRead" type="button">
+                        Mark all read
+                    </button>
+                </div>
+
+                <div id="rnNotificationList">
+                    <p class="rn-empty">Loading notifications...</p>
+                </div>
+            </div>
+        </div>
+
+        <button class="rn-icon-button"
+                id="rnThemeToggle"
+                type="button"
+                aria-label="Switch theme">
+            🌙
+        </button>
+
+        <button class="rn-menu-button"
+                id="rnMenuButton"
+                type="button"
+                aria-label="Open navigation menu"
+                aria-expanded="false">
+            ☰
+        </button>
+
+    </div>
+</header>

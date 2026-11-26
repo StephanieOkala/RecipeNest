@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+    (function () {
+        const theme = localStorage.getItem("recipenest-theme") || "light";
+        document.documentElement.setAttribute(
+            "data-theme",
+            theme === "dark" ? "dark" : "light"
+        );
+    })();
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | RecipeNest</title>
+
+    <link rel="stylesheet" href="navbar.css">
+    <script src="theme.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #fffdf8;
+            color: #29291f;
+            line-height: 1.6;
+        }
+
+        body.modal-open {
+            overflow: hidden;
+        }
+
+        header {
+            padding: 20px 7%;
+            border-bottom: 1px solid #eee9df;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            color: #32734b;
+            font-size: 26px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        nav {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        nav a {
+            color: #55584f;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        nav a:hover {
+            color: #32734b;
+        }
+
+        main {
+            max-width: 1050px;
+            margin: 35px auto 80px;
+            padding: 0 22px;
+        }
+
+        .cover {
+            height: 300px;
+            background: #dce6d9;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .cover-placeholder {
+            width: 100%;
+            height: 100%;
+        }
+
+        .profile-heading {
+            display: flex;
+            align-items: flex-end;
+            gap: 22px;
+            padding: 0 30px;
+            margin-top: -65px;
+            position: relative;
+        }
+
+        .avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 5px solid #fffdf8;
+            background: #e8eee6;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .profile-heading-text {
+            padding-bottom: 12px;
+        }
+
+        .profile-heading h1 {
+            font-size: 30px;
+            line-height: 1.2;
+            color: #29291f;
+        }
+
+        .profile-heading p {
+            color: #77776d;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .profile-content {
+            padding: 25px 30px;
+        }
+
+        .bio {
+            color: #62685e;
+            max-width: 650px;
+            white-space: pre-line;
+        }
+
+        .profile-actions {
+            margin-top: 20px;
+        }
+
+        .edit-button {
+            padding: 10px 20px;
+            background: #32734b;
+            color: white;
+            border: 1px solid #32734b;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .edit-button:hover {
+            background: #245b39;
+        }
+
+        .stats {
+            display: flex;
+            gap: 35px;
+            margin: 22px 0;
+            padding: 18px 0;
+            border-top: 1px solid #eee9df;
+            border-bottom: 1px solid #eee9df;
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 23px;
+            color: #32734b;
+        }
+
+        .stat span {
+            color: #77776d;
+            font-size: 13px;
+        }
+
+        /* EDIT PROFILE MODAL */
+
+        /* EDIT PROFILE MODAL */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(25, 30, 25, 0.65);
+
+    /* Keep the modal below the fixed navbar */
+    padding: 100px 15px 30px;
+
+    overflow-y: auto;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.modal.open {
+    display: flex;
+}
+
+.modal-content {
+    background: #fffdf8;
+    color: #29291f;
+    width: 100%;
+    max-width: 550px;
+    padding: 30px;
+    position: relative;
+
+    /* Allow the form to fit and scroll on smaller screens */
+    margin: 0 auto;
+    flex-shrink: 0;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 8px;
+}
+
+.modal-header h2 {
+    font-size: 23px;
+    color: #32734b;
+}
+
+.close-modal {
+    border: none;
+    background: transparent;
+    font-size: 28px;
+    line-height: 1;
+    color: #77776d;
+    cursor: pointer;
+}
+
+.editor-intro {
+    color: #77776d;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd8ce;
+    background: white;
+    color: #29291f;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.form-group textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.file-note {
+    display: block;
+    font-size: 12px;
+    color: #77776d;
+    margin-top: 6px;
+}
+
+.save-button {
+    padding: 12px 25px;
+    background: #32734b;
+    color: white;
+    border: 1px solid #32734b;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.save-button:hover {
+    background: #245b39;
+}
+
+.save-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#profileMessage {
+    margin-top: 15px;
+    font-size: 14px;
+}
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin: 40px 0 20px;
+        }
+
+        .section-heading h2 {
+            font-size: 25px;
+        }
+
+        .section-heading a {
+            color: #32734b;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .recipe-card {
+            background: white;
+            border-bottom: 1px solid #e8e2d8;
+        }
+
+        .recipe-card > a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .recipe-card img.recipe-photo {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .recipe-card-content {
+            padding: 15px 0;
+        }
+
+        .recipe-category {
+            color: #32734b;
+            text-transform: uppercase;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .recipe-card h3 {
+            font-size: 18px;
+            margin: 5px 0;
+        }
+
+        .recipe-time {
+            font-size: 13px;
+            color: #77776d;
+        }
+
+        .empty-state {
+            padding: 35px 0;
+            color: #77776d;
+        }
+
+        .logout-button {
+            border: 1px solid #a33c32;
+            color: #a33c32;
+            background: transparent;
+            padding: 8px 14px;
+            cursor: pointer;
+        }
+
+        /* ===================================
+           PROFILE PAGE DARK MODE
+        =================================== */
+
+        html[data-theme="dark"] body {
+            background: #171a18 !important;
+            color: #f2f2ed !important;
+        }
+
+        html[data-theme="dark"] main {
+            color: #f2f2ed !important;
+        }
+
+        html[data-theme="dark"] .cover {
+            background-color: #303833;
+        }
+
+        html[data-theme="dark"] .avatar {
+            border-color: #202522;
+            background: #303833;
+        }
+
+        html[data-theme="dark"] .profile-heading h1,
+        html[data-theme="dark"] .profile-heading p,
+        html[data-theme="dark"] .bio,
+        html[data-theme="dark"] .section-heading h2,
+        html[data-theme="dark"] .empty-state {
+            color: #f2f2ed !important;
+        }
+
+        html[data-theme="dark"] .stat span {
+            color: #c2cbc4 !important;
+        }
+
+        html[data-theme="dark"] .stats {
+            border-color: #39423c !important;
+        }
+
+        html[data-theme="dark"] .recipe-card {
+            background: #252c28 !important;
+            color: #f2f2ed !important;
+            border-color: #39423c !important;
+        }
+
+        html[data-theme="dark"] .recipe-card h3,
+        html[data-theme="dark"] .recipe-time {
+            color: #f2f2ed !important;
+        }
+
+        /* EDIT PROFILE POPUP DARK MODE */
+
+        html[data-theme="dark"] .modal {
+            background: rgba(0, 0, 0, 0.78) !important;
+        }
+
+        html[data-theme="dark"] .modal-content {
+            background: #252c28 !important;
+            color: #f2f2ed !important;
+            border: 1px solid #39423c !important;
+        }
+
+        html[data-theme="dark"] .modal-header h2 {
+            color: #f2f2ed !important;
+        }
+
+        html[data-theme="dark"] .close-modal {
+            color: #f2f2ed !important;
+            background: transparent !important;
+        }
+
+        html[data-theme="dark"] .editor-intro {
+            color: #c2cbc4 !important;
+        }
+
+        html[data-theme="dark"] .form-group label {
+            color: #f2f2ed !important;
+        }
+
+        html[data-theme="dark"] .form-group input,
+        html[data-theme="dark"] .form-group textarea {
+            background: #303833 !important;
+            color: #ffffff !important;
+            border: 1px solid #68746b !important;
+        }
+
+        html[data-theme="dark"] .form-group input::placeholder,
+        html[data-theme="dark"] .form-group textarea::placeholder {
+            color: #c2cbc4 !important;
+            opacity: 1 !important;
+        }
+
+        html[data-theme="dark"] .file-note {
+            color: #c2cbc4 !important;
+        }
+
+        html[data-theme="dark"] #profileMessage {
+            color: #f2f2ed !important;
+        }
+
+        html[data-theme="dark"] .save-button {
+            background: #32734b !important;
+            color: #ffffff !important;
+            border-color: #32734b !important;
+        }
+
+        html[data-theme="dark"] .logout-button {
+            color: #ffaaa3 !important;
+            border-color: #a33c32 !important;
+        }
+
+        /* PROFILE PAGE FOOTER / SHARED ELEMENTS */
+
+        html[data-theme="dark"] body > footer {
+            background: #202522 !important;
+            color: #f2f2ed !important;
+            border-color: #39423c !important;
+        }
+
+        @media (max-width: 750px) {
+            .recipe-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .cover {
+                height: 220px;
+            }
+
+            .profile-heading {
+                padding: 0 15px;
+            }
+
+            .profile-content {
+                padding: 20px 15px;
+            }
+        }
+
+
+        @media (max-width: 500px) {
+
+    .modal {
+        padding: 95px 10px 20px;
+        align-items: flex-start;
+    }
+
+    .modal-content {
+        width: 100%;
+        padding: 22px 18px;
+        margin: 0 auto;
+    }
+
+}
+        @media (max-width: 500px) {
+            header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            nav {
+                gap: 14px;
+            }
+
+            .cover {
+                height: 170px;
+            }
+
+            .avatar {
+                width: 105px;
+                height: 105px;
+            }
+
+            .profile-heading {
+                margin-top: -50px;
+                gap: 12px;
+            }
+
+            .profile-heading h1 {
+                font-size: 23px;
+            }
+
+            .profile-heading p {
+                font-size: 12px;
+            }
+
+            .recipe-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                gap: 25px;
+            }
+
+            .modal-content {
+                padding: 22px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a class="logo" href="index.html">RecipeNest.</a>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="index.html#recipes">Recipes</a>
+        <a href="index.html#share">Share a recipe</a>
+        <button class="logout-button" onclick="logout()">Log out</button>
+    </nav>
+</header>
+
+<main>
+
+    <p id="loadingMessage">Loading your profile...</p>
+
+    <div id="profilePage" hidden>
+
+        <section>
+            <div class="cover" id="coverPhoto">
+                <div class="cover-placeholder" id="coverPlaceholder"></div>
+            </div>
+
+            <div class="profile-heading">
+                <img
+                    src="https://placehold.co/200x200/e8eee6/32734b?text=User"
+                    alt="Profile picture"
+                    class="avatar"
+                    id="profilePicture"
+                >
+
+                <div class="profile-heading-text">
+                    <h1 id="username"></h1>
+                    <p>RecipeNest member</p>
+                </div>
+            </div>
+
+            <div class="profile-content">
+
+                <p class="bio" id="bio">No bio added yet.</p>
+
+                <div class="profile-actions">
+                    <button
+                        type="button"
+                        class="edit-button"
+                        onclick="openEditor()"
+                    >
+                        Edit Profile
+                    </button>
+                </div>
+
+                <div class="stats">
+    <div class="stat">
+        <strong id="recipeCount">0</strong>
+        <span>Recipes shared</span>
+    </div>
+
+    <div class="stat">
+        <strong id="friendCount">0</strong>
+        <span>Friends</span>
+    </div>
+
+    <div class="stat">
+        <strong id="memberSince">-</strong>
+        <span>Member since</span>
+    </div>
+</div>
+
+            </div>
+        </section>
+
+        <section>
+
+            <div class="section-heading">
+                <h2>My recipes</h2>
+                <a href="index.html#share">Share another recipe</a>
+            </div>
+
+            <div class="recipe-grid" id="recipeGrid"></div>
+
+            <p class="empty-state" id="emptyRecipes" hidden>
+                You haven't shared any recipes yet.
+                Start by sharing your first recipe!
+            </p>
+
+        </section>
+
+    </div>
+
+</main>
+
+<div
+    class="modal"
+    id="editProfileModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="editProfileTitle"
+    onclick="handleModalBackdrop(event)"
+>
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2 id="editProfileTitle">Edit your profile</h2>
+
+            <button
+                type="button"
+                class="close-modal"
+                onclick="closeEditor()"
+                aria-label="Close"
+            >&times;</button>
+        </div>
+
+        <p class="editor-intro">
+            Add a little personality to your RecipeNest profile.
+            Your photos and bio will be visible to other members.
+        </p>
+
+        <form id="profileForm">
+
+            <div class="form-group">
+                <label for="profilePictureInput">
+                    Change profile picture
+                </label>
+
+                <input
+                    type="file"
+                    id="profilePictureInput"
+                    name="profilePicture"
+                    accept="image/*"
+                >
+
+                <span class="file-note">
+                    Choose a clear picture. Maximum 5MB.
+                </span>
+            </div>
+
+            <div class="form-group">
+                <label for="coverPhotoInput">
+                    Change cover wallpaper
+                </label>
+
+                <input
+                    type="file"
+                    id="coverPhotoInput"
+                    name="coverPhoto"
+                    accept="image/*"
+                >
+
+                <span class="file-note">
+                    A food photograph or any image you like. Maximum 5MB.
+                </span>
+            </div>
+
+            <div class="form-group">
+                <label for="bioInput">Your bio</label>
+
+                <textarea
+                    id="bioInput"
+                    name="bio"
+                    maxlength="300"
+                    placeholder="Tell the RecipeNest community a little about yourself..."
+                ></textarea>
+
+                <span class="file-note">
+                    Maximum 300 characters.
+                </span>
+            </div>
+
+            <button type="submit" class="save-button" id="saveButton">
+                Save profile changes
+            </button>
+
+            <p id="profileMessage" role="status"></p>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
+
+    // OPEN AND CLOSE EDITOR
+
+    function openEditor() {
+        document.getElementById("profileMessage").textContent = "";
+        document.getElementById("editProfileModal").classList.add("open");
+        document.body.classList.add("modal-open");
+    }
+
+    function closeEditor() {
+        document.getElementById("editProfileModal").classList.remove("open");
+        document.body.classList.remove("modal-open");
+    }
+
+    function handleModalBackdrop(event) {
+        if (event.target.id === "editProfileModal") {
+            closeEditor();
+        }
+    }
+
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+            closeEditor();
+        }
+    });
+
+    // LOAD PROFILE
+
+    async function loadProfile() {
+
+        const loadingMessage =
+            document.getElementById("loadingMessage");
+
+        try {
+
+            const response = await fetch("/api/profile");
+
+            if (response.status === 401) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Could not load profile.");
+            }
+
+displayProfile(data);
+await loadFriendCount();
+
+            loadingMessage.hidden = true;
+            document.getElementById("profilePage").hidden = false;
+
+        } catch (error) {
+
+            loadingMessage.textContent =
+                error.message || "Could not load your profile.";
+
+        }
+    }
+
+    // LOAD ACCEPTED FRIENDS COUNT
+
+async function loadFriendCount() {
+    try {
+        const response = await fetch("/api/friends");
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error("Could not load friends count.");
+        }
+
+        document.getElementById("friendCount").textContent =
+            Number(data.totalFriends ?? data.friends?.length ?? 0);
+
+    } catch (error) {
+        console.error("Friends count error:", error);
+        document.getElementById("friendCount").textContent = "0";
+    }
+}
+
+    // DISPLAY PROFILE DETAILS
+
+    function displayProfile(data) {
+
+        const user = data.user;
+
+        document.getElementById("username").textContent =
+            user.username;
+
+        document.getElementById("bio").textContent =
+            user.bio || "No bio added yet.";
+
+        document.getElementById("bioInput").value =
+            user.bio || "";
+
+        document.getElementById("recipeCount").textContent =
+            data.totalRecipes || 0;
+
+        if (user.created_at) {
+
+            const date = new Date(user.created_at);
+
+            document.getElementById("memberSince").textContent =
+                date.toLocaleDateString("en", {
+                    month: "short",
+                    year: "numeric"
+                });
+        }
+
+        document.getElementById("profilePicture").src =
+            user.profile_picture ||
+            "https://placehold.co/200x200/e8eee6/32734b?text=User";
+
+        const cover = document.getElementById("coverPhoto");
+        const placeholder = document.getElementById("coverPlaceholder");
+
+        if (user.cover_photo) {
+
+            cover.style.backgroundImage =
+                `url("${encodeURI(user.cover_photo)}")`;
+
+            placeholder.hidden = true;
+
+        } else {
+
+            cover.style.backgroundImage = "none";
+            placeholder.hidden = false;
+        }
+
+        displayRecipes(data.recipes || []);
+    }
+
+    // DISPLAY RECIPES
+
+    function displayRecipes(recipes) {
+
+        const grid = document.getElementById("recipeGrid");
+        const empty = document.getElementById("emptyRecipes");
+
+        grid.innerHTML = "";
+
+        if (recipes.length === 0) {
+            empty.hidden = false;
+            return;
+        }
+
+        empty.hidden = true;
+
+        recipes.forEach(recipe => {
+
+            const card = document.createElement("article");
+            card.className = "recipe-card";
+
+            const image = recipe.image_path ||
+                "https://placehold.co/600x400/e8eee6/32734b?text=Recipe";
+
+            card.innerHTML = `
+                <a href="recipe.html?id=${encodeURIComponent(recipe.id)}">
+                    <img
+                        class="recipe-photo"
+                        src="${escapeHTML(image)}"
+                        alt="${escapeHTML(recipe.name)}"
+                    >
+
+                    <div class="recipe-card-content">
+                        <span class="recipe-category">
+                            ${escapeHTML(recipe.category)}
+                        </span>
+
+                        <h3>${escapeHTML(recipe.name)}</h3>
+
+                        <p class="recipe-time">
+                            ${escapeHTML(recipe.cooking_time)} minutes
+                        </p>
+                    </div>
+                </a>
+            `;
+
+            grid.appendChild(card);
+
+        });
+    }
+
+    // SAVE PROFILE CHANGES
+
+    document.getElementById("profileForm").addEventListener(
+        "submit",
+        async function(event) {
+
+            event.preventDefault();
+
+            const message =
+                document.getElementById("profileMessage");
+
+            const formData = new FormData();
+
+            const bio =
+                document.getElementById("bioInput").value;
+
+            const profilePicture =
+                document.getElementById("profilePictureInput").files[0];
+
+            const coverPhoto =
+                document.getElementById("coverPhotoInput").files[0];
+
+            if (profilePicture && profilePicture.size > 5 * 1024 * 1024) {
+                message.textContent =
+                    "Your profile picture must not exceed 5MB.";
+                return;
+            }
+
+            if (coverPhoto && coverPhoto.size > 5 * 1024 * 1024) {
+                message.textContent =
+                    "Your cover photo must not exceed 5MB.";
+                return;
+            }
+
+            if (profilePicture) {
+                formData.append("profilePicture", profilePicture);
+            }
+
+            if (coverPhoto) {
+                formData.append("coverPhoto", coverPhoto);
+            }
+
+            formData.append("bio", bio);
+
+            const button = document.getElementById("saveButton");
+
+            button.disabled = true;
+            button.textContent = "Saving...";
+            message.textContent = "";
+
+            try {
+
+                const response = await fetch("/api/profile/update", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.message || "Could not update profile."
+                    );
+                }
+
+                await loadProfile();
+
+                document.getElementById("profilePictureInput").value = "";
+                document.getElementById("coverPhotoInput").value = "";
+
+                closeEditor();
+
+                alert(result.message || "Profile updated successfully!");
+
+            } catch (error) {
+
+                message.textContent = error.message;
+
+            } finally {
+
+                button.disabled = false;
+                button.textContent = "Save profile changes";
+
+            }
+
+        }
+    );
+
+    // LOG OUT
+
+    async function logout() {
+
+        try {
+
+            await fetch("/api/auth/logout", {
+                method: "POST"
+            });
+
+            window.location.href = "login.html";
+
+        } catch (error) {
+
+            alert("Could not log out. Please try again.");
+
+        }
+    }
+
+    loadProfile();
+
+</script>
+
+<script src="navbar.js" defer></script>
+
+</body>
+</html>
