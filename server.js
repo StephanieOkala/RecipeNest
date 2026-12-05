@@ -8,6 +8,14 @@ const fs = require("fs");
 const bcrypt = require("bcryptjs");
 const session = require("express-session");
 
+const { v2: cloudinary } = require("cloudinary");
+
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
+});
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -15,11 +23,7 @@ const PORT = process.env.PORT || 3000;
 // DIRECTORIES
 // ==========================================
 
-const uploadDir = path.join(__dirname, "public", "uploads");
-const videoDir = path.join(__dirname, "public", "videos");
 
-fs.mkdirSync(uploadDir, { recursive: true });
-fs.mkdirSync(videoDir, { recursive: true });
 
 // ==========================================
 // MIDDLEWARE
@@ -114,21 +118,11 @@ function createNotification(
 // ==========================================
 // IMAGE UPLOAD CONFIGURATION
 // ==========================================
+// ==========================================
+// CLOUDINARY UPLOAD CONFIGURATION
+// ==========================================
 
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        cb(null, uploadDir);
-    },
-
-    filename: (req, file, cb) => {
-        const uniqueName =
-            Date.now() + "-" +
-            Math.round(Math.random() * 1E9) +
-            path.extname(file.originalname);
-
-        cb(null, uniqueName);
-    }
-});
+const storage = multer.memoryStorage();
 
 const upload = multer({
     storage,
@@ -144,27 +138,8 @@ const upload = multer({
     }
 });
 
-// ==========================================
-// REEL VIDEO UPLOAD CONFIGURATION
-// ==========================================
-
-const videoStorage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        cb(null, videoDir);
-    },
-
-    filename: (req, file, cb) => {
-        const uniqueName =
-            Date.now() + "-" +
-            Math.round(Math.random() * 1E9) +
-            path.extname(file.originalname);
-
-        cb(null, uniqueName);
-    }
-});
-
 const videoUpload = multer({
-    storage: videoStorage,
+    storage,
     limits: {
         fileSize: 100 * 1024 * 1024
     },
@@ -182,6 +157,27 @@ const videoUpload = multer({
         }
     }
 });
+
+// Upload a file to Cloudinary
+function uploadToCloudinary(file, folder, resourceType) {
+    return new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+            {
+                folder,
+                resource_type: resourceType
+            },
+            (error, result) => {
+                if (error) {
+                    reject(error);
+                } else {
+                    resolve(result);
+                }
+            }
+        );
+
+        stream.end(file.buffer);
+    });
+}
 
 // ==========================================
 // PUBLIC RECIPE ROUTES
@@ -910,84 +906,102 @@ app.patch("/api/notifications/read-all", requireAuth, (req, res) => {
 
 // ADD NEW RECIPE
 
+// ADD NEW RECIPE
+
 app.post(
     "/api/recipes",
     requireAuth,
     upload.single("recipeImage"),
-    (req, res) => {
-        const {
-            name,
-            category,
-            cooking_time,
-            ingredients,
-            instructions,
-            video_url
-        } = req.body;
-
-        if (
-            !name ||
-            !category ||
-            !cooking_time ||
-            !ingredients ||
-            !instructions
-        ) {
-            return res.status(400).json({
-                message: "Please complete all required recipe fields."
-            });
-        }
-
-        if (!req.file) {
-            return res.status(400).json({
-                message: "Please upload a recipe image."
-            });
-        }
-
-        const imagePath = `/uploads/${req.file.filename}`;
-
-        const sql = `
-            INSERT INTO recipes
-            (
-                user_id,
+    async (req, res) => {
+        try {
+            const {
                 name,
                 category,
                 cooking_time,
                 ingredients,
                 instructions,
-                video_url,
-                image_path
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        `;
+                video_url
+            } = req.body;
 
-        db.query(
-            sql,
-            [
-                req.session.userId,
-                name.trim(),
-                category,
-                cooking_time,
-                ingredients,
-                instructions,
-                video_url || "",
-                imagePath
-            ],
-            (err, result) => {
-                if (err) {
-                    console.error("Recipe upload error:", err);
-
-                    return res.status(500).json({
-                        message: "Could not save recipe."
-                    });
-                }
-
-                res.status(201).json({
-                    message: "Recipe added successfully!",
-                    id: result.insertId
+            if (
+                !name ||
+                !category ||
+                !cooking_time ||
+                !ingredients ||
+                !instructions
+            ) {
+                return res.status(400).json({
+                    message: "Please complete all required recipe fields."
                 });
             }
-        );
+
+            if (!req.file) {
+                return res.status(400).json({
+                    message: "Please upload a recipe image."
+                });
+            }
+
+            const uploadedImage = await uploadToCloudinary(
+                req.file,
+                "recipenest/recipes",
+                "image"
+            );
+
+            const imagePath = uploadedImage.secure_url;
+
+            const sql = `
+                INSERT INTO recipes
+                (
+                    user_id,
+                    name,
+                    category,
+                    cooking_time,
+                    ingredients,
+                    instructions,
+                    video_url,
+                    image_path
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            `;
+
+            db.query(
+                sql,
+                [
+                    req.session.userId,
+                    name.trim(),
+                    category,
+                    cooking_time,
+                    ingredients,
+                    instructions,
+                    video_url || "",
+                    imagePath
+                ],
+                (err, result) => {
+                    if (err) {
+                        console.error("Recipe upload error:", err);
+
+                        return res.status(500).json({
+                            message: "Could not save recipe."
+                        });
+                    }
+
+                    res.status(201).json({
+                        message: "Recipe added successfully!",
+                        id: result.insertId
+                    });
+                }
+            );
+        } catch (error) {
+            console.error("Cloudinary recipe image error:", error);
+
+            res.status(500).json({
+                message: "Could not upload recipe image."
+            });
+        }
     }
 );
+
+// EDIT RECIPE
 
 // EDIT RECIPE
 
@@ -995,95 +1009,107 @@ app.put(
     "/api/recipes/:id",
     requireAuth,
     upload.single("recipeImage"),
-    (req, res) => {
-        const {
-            name,
-            category,
-            cooking_time,
-            ingredients,
-            instructions,
-            video_url
-        } = req.body;
+    async (req, res) => {
+        try {
+            const {
+                name,
+                category,
+                cooking_time,
+                ingredients,
+                instructions,
+                video_url
+            } = req.body;
 
-        const recipeId = req.params.id;
-        const userId = req.session.userId;
+            const recipeId = req.params.id;
+            const userId = req.session.userId;
 
-        db.query(
-            "SELECT image_path FROM recipes WHERE id = ? AND user_id = ?",
-            [recipeId, userId],
-            (err, results) => {
-                if (err) {
-                    console.error(err);
+            db.query(
+                "SELECT image_path FROM recipes WHERE id = ? AND user_id = ?",
+                [recipeId, userId],
+                async (err, results) => {
+                    if (err) {
+                        console.error(err);
 
-                    return res.status(500).json({
-                        message: "Database error."
-                    });
-                }
-
-                if (results.length === 0) {
-                    return res.status(404).json({
-                        message: "Recipe not found or you do not have permission to edit it."
-                    });
-                }
-
-                const oldImage = results[0].image_path;
-
-                const newImage = req.file
-                    ? `/uploads/${req.file.filename}`
-                    : oldImage;
-
-                const sql = `
-                    UPDATE recipes
-                    SET
-                        name = ?,
-                        category = ?,
-                        cooking_time = ?,
-                        ingredients = ?,
-                        instructions = ?,
-                        video_url = ?,
-                        image_path = ?
-                    WHERE id = ? AND user_id = ?
-                `;
-
-                db.query(
-                    sql,
-                    [
-                        name,
-                        category,
-                        cooking_time,
-                        ingredients,
-                        instructions,
-                        video_url || "",
-                        newImage,
-                        recipeId,
-                        userId
-                    ],
-                    updateErr => {
-                        if (updateErr) {
-                            console.error(updateErr);
-
-                            return res.status(500).json({
-                                message: "Could not update recipe."
-                            });
-                        }
-
-                        if (req.file && oldImage) {
-                            const oldFile = path.join(
-                                __dirname,
-                                "public",
-                                oldImage.replace(/^\/+/, "")
-                            );
-
-                            fs.unlink(oldFile, () => {});
-                        }
-
-                        res.json({
-                            message: "Recipe updated successfully!"
+                        return res.status(500).json({
+                            message: "Database error."
                         });
                     }
-                );
-            }
-        );
+
+                    if (results.length === 0) {
+                        return res.status(404).json({
+                            message: "Recipe not found or you do not have permission to edit it."
+                        });
+                    }
+
+                    try {
+                        const oldImage = results[0].image_path;
+
+                        const newImage = req.file
+                            ? (
+                                await uploadToCloudinary(
+                                    req.file,
+                                    "recipenest/recipes",
+                                    "image"
+                                )
+                            ).secure_url
+                            : oldImage;
+
+                        const sql = `
+                            UPDATE recipes
+                            SET
+                                name = ?,
+                                category = ?,
+                                cooking_time = ?,
+                                ingredients = ?,
+                                instructions = ?,
+                                video_url = ?,
+                                image_path = ?
+                            WHERE id = ? AND user_id = ?
+                        `;
+
+                        db.query(
+                            sql,
+                            [
+                                name,
+                                category,
+                                cooking_time,
+                                ingredients,
+                                instructions,
+                                video_url || "",
+                                newImage,
+                                recipeId,
+                                userId
+                            ],
+                            updateErr => {
+                                if (updateErr) {
+                                    console.error(updateErr);
+
+                                    return res.status(500).json({
+                                        message: "Could not update recipe."
+                                    });
+                                }
+
+                                res.json({
+                                    message: "Recipe updated successfully!"
+                                });
+                            }
+                        );
+                    } catch (uploadError) {
+                        console.error("Recipe image update error:", uploadError);
+
+                        res.status(500).json({
+                            message: "Could not upload the new recipe image."
+                        });
+                    }
+                }
+            );
+        } catch (error) {
+            console.error("Recipe update error:", error);
+
+            res.status(500).json({
+                message: "Could not update recipe."
+            });
+        }
     }
 );
 
@@ -1414,6 +1440,8 @@ app.get("/api/profile", requireAuth, (req, res) => {
 
 // UPDATE MY PROFILE
 
+// UPDATE MY PROFILE
+
 app.post(
     "/api/profile/update",
     requireAuth,
@@ -1421,67 +1449,89 @@ app.post(
         { name: "profilePicture", maxCount: 1 },
         { name: "coverPhoto", maxCount: 1 }
     ]),
-    (req, res) => {
-        const userId = req.session.userId;
-        const { bio } = req.body;
+    async (req, res) => {
+        try {
+            const userId = req.session.userId;
+            const { bio } = req.body;
 
-        const profilePicture = req.files.profilePicture
-            ? `/uploads/${req.files.profilePicture[0].filename}`
-            : null;
+            const profileFile = req.files?.profilePicture?.[0];
+            const coverFile = req.files?.coverPhoto?.[0];
 
-        const coverPhoto = req.files.coverPhoto
-            ? `/uploads/${req.files.coverPhoto[0].filename}`
-            : null;
+            const [profileResult, coverResult] = await Promise.all([
+                profileFile
+                    ? uploadToCloudinary(
+                        profileFile,
+                        "recipenest/profiles",
+                        "image"
+                    )
+                    : Promise.resolve(null),
 
-        const updates = [];
-        const values = [];
+                coverFile
+                    ? uploadToCloudinary(
+                        coverFile,
+                        "recipenest/covers",
+                        "image"
+                    )
+                    : Promise.resolve(null)
+            ]);
 
-        if (bio !== undefined) {
-            updates.push("bio = ?");
-            values.push(bio.trim().slice(0, 300));
-        }
+            const profilePicture = profileResult?.secure_url || null;
+            const coverPhoto = coverResult?.secure_url || null;
 
-        if (profilePicture) {
-            updates.push("profile_picture = ?");
-            values.push(profilePicture);
-        }
+            const updates = [];
+            const values = [];
 
-        if (coverPhoto) {
-            updates.push("cover_photo = ?");
-            values.push(coverPhoto);
-        }
+            if (bio !== undefined) {
+                updates.push("bio = ?");
+                values.push(bio.trim().slice(0, 300));
+            }
 
-        if (updates.length === 0) {
-            return res.status(400).json({
-                message: "There are no profile changes to save."
-            });
-        }
+            if (profilePicture) {
+                updates.push("profile_picture = ?");
+                values.push(profilePicture);
+            }
 
-        values.push(userId);
+            if (coverPhoto) {
+                updates.push("cover_photo = ?");
+                values.push(coverPhoto);
+            }
 
-        const sql = `
-            UPDATE users
-            SET ${updates.join(", ")}
-            WHERE id = ?
-        `;
-
-        db.query(sql, values, err => {
-            if (err) {
-                console.error("Profile update error:", err);
-
-                return res.status(500).json({
-                    message: "Could not update your profile."
+            if (updates.length === 0) {
+                return res.status(400).json({
+                    message: "There are no profile changes to save."
                 });
             }
 
-            res.json({
-                message: "Your profile has been updated successfully!"
+            values.push(userId);
+
+            const sql = `
+                UPDATE users
+                SET ${updates.join(", ")}
+                WHERE id = ?
+            `;
+
+            db.query(sql, values, err => {
+                if (err) {
+                    console.error("Profile update error:", err);
+
+                    return res.status(500).json({
+                        message: "Could not update your profile."
+                    });
+                }
+
+                res.json({
+                    message: "Your profile has been updated successfully!"
+                });
             });
-        });
+        } catch (error) {
+            console.error("Cloudinary profile upload error:", error);
+
+            res.status(500).json({
+                message: "Could not upload your profile images."
+            });
+        }
     }
 );
-
-
 // ==========================================
 // RECIPENEST FRIENDS & CREATOR DISCOVERY
 // ==========================================
@@ -2343,48 +2393,63 @@ app.get("/api/reels", (req, res) => {
 
 // UPLOAD A REEL
 
+// UPLOAD A REEL
+
 app.post(
     "/api/reels",
     requireAuth,
     videoUpload.single("reelVideo"),
-    (req, res) => {
-        const caption = (req.body.caption || "").trim();
+    async (req, res) => {
+        try {
+            const caption = (req.body.caption || "").trim();
 
-        if (!req.file) {
-            return res.status(400).json({
-                message: "Please select a video."
-            });
-        }
-
-        const videoPath = "/videos/" + req.file.filename;
-
-        const sql = `
-            INSERT INTO reels (user_id, caption, video_path)
-            VALUES (?, ?, ?)
-        `;
-
-        db.query(
-            sql,
-            [req.session.userId, caption, videoPath],
-            (err, result) => {
-                if (err) {
-                    console.error("Reel upload error:", err);
-
-                    return res.status(500).json({
-                        message: "Could not save your Reel."
-                    });
-                }
-
-                res.status(201).json({
-                    message: "Reel uploaded successfully!",
-                    reelId: result.insertId,
-                    videoPath
+            if (!req.file) {
+                return res.status(400).json({
+                    message: "Please select a video."
                 });
             }
-        );
+
+            const uploadedVideo = await uploadToCloudinary(
+                req.file,
+                "recipenest/reels",
+                "video"
+            );
+
+            const videoPath = uploadedVideo.secure_url;
+
+            const sql = `
+                INSERT INTO reels (user_id, caption, video_path)
+                VALUES (?, ?, ?)
+            `;
+
+            db.query(
+                sql,
+                [req.session.userId, caption, videoPath],
+                (err, result) => {
+                    if (err) {
+                        console.error("Reel upload error:", err);
+
+                        return res.status(500).json({
+                            message: "Could not save your Reel."
+                        });
+                    }
+
+                    res.status(201).json({
+                        message: "Reel uploaded successfully!",
+                        reelId: result.insertId,
+                        videoPath
+                    });
+                }
+            );
+        } catch (error) {
+            console.error("Cloudinary reel upload error:", error);
+
+            res.status(500).json({
+                message: "Could not upload your Reel."
+            });
+        }
     }
 );
-
 // LIKE A REEL
 // Notify the Reel owner only when a new like is inserted.
 
