@@ -13,3 +13,7 @@ npm-debug.log*
 # System files
 .DS_Store
 Thumbs.db
+# Temporary TiDB setup scripts
+import-tidb.js
+import-tidb-fixed.js
+test-tidb.js
